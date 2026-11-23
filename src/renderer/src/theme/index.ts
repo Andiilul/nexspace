@@ -1,0 +1,56 @@
+import { createSystem, defaultConfig, defineConfig } from '@chakra-ui/react'
+import { colors, paletteCssVariables } from '../../../shared/palette'
+
+export const system = createSystem(defaultConfig, defineConfig({
+  globalCss: {
+    ':root': paletteCssVariables,
+    '::selection': { background: colors.accent, color: colors.accentContrast },
+  },
+  theme: {
+    semanticTokens: {
+      colors: {
+        bg: {
+          DEFAULT: { value: colors.canvas },
+          panel: { value: colors.surface },
+          subtle: { value: colors.surfaceRaised },
+          muted: { value: colors.surfaceHover },
+        },
+        fg: {
+          DEFAULT: { value: colors.text },
+          muted: { value: colors.textMuted },
+          subtle: { value: colors.textSubtle },
+          inverted: { value: colors.accentContrast },
+        },
+        border: {
+          DEFAULT: { value: colors.border },
+          muted: { value: colors.borderMuted },
+          emphasized: { value: colors.borderStrong },
+        },
+        focusRing: { value: colors.focus },
+      },
+    },
+    recipes: {
+      button: {
+        base: { focusRingColor: colors.focus },
+        variants: {
+          variant: {
+            solid: {
+              bg: colors.accent,
+              color: colors.accentContrast,
+              _hover: { bg: colors.accentHover },
+              _expanded: { bg: colors.accentHover },
+            },
+            outline: {
+              bg: colors.transparent,
+              color: colors.text,
+              borderColor: colors.borderStrong,
+              _hover: { bg: colors.surfaceHover },
+              _expanded: { bg: colors.surfaceHover },
+            },
+          },
+        },
+      },
+      input: { base: { focusRingColor: colors.focus } },
+    },
+  },
+}))

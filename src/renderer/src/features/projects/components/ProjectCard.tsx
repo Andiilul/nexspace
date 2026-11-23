@@ -1,0 +1,12 @@
+import { Badge } from '@chakra-ui/react'
+import type { Project } from '../../../app/workspace'
+import { colors } from '../../../../../shared/palette'
+
+const statusColors = {
+  Completed: { bg: colors.successSoft, color: colors.success },
+  Planning: { bg: colors.blueSoft, color: colors.blue },
+  'In progress': { bg: colors.warningSoft, color: colors.warning },
+} satisfies Record<Project['status'], { bg: string; color: string }>
+export default function ProjectCard({ project, onOpen }: { project: Project; onOpen: () => void }) {
+  return <button className="project-card" onClick={onOpen}><div className="card-top"><span className={`project-symbol ${project.color}`}>▧</span><span className="card-arrow">↗</span></div><h3>{project.name}</h3><p>{project.description}</p><div className="card-bottom"><span>{project.category}</span><Badge {...statusColors[project.status]} variant="subtle">{project.status}</Badge></div></button>
+}
