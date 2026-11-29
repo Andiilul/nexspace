@@ -14,6 +14,12 @@ export const palette = {
   borderStrong: '#30353e',
   borderAccent: '#71865a',
 
+  // Scrollbars
+  scrollbarTrack: '#0c0e12',
+  scrollbarThumb: '#424b57',
+  scrollbarThumbHover: '#657181',
+  scrollbarThumbActive: '#939eae',
+
   // Typography and interaction
   text: '#e9ebef',
   textStrong: '#ffffff',

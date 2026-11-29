@@ -1,55 +1,74 @@
 # Nexspace
 
-Rancangan fitur: [Project planning dan lifecycle status](docs/project-planning.md).
+Ruang kerja desktop untuk mengumpulkan ide, merencanakan project, dan mengikuti perkembangan pekerjaan dalam satu tempat.
 
-Aplikasi desktop dengan Electron, React, TypeScript, dan Chakra UI v3.
+## Apa yang bisa kamu lakukan?
 
-## Mulai
+- **Home** — melihat ringkasan project dan melanjutkan pekerjaan.
+- **Projects** — membuat, mencari, dan membuka project.
+- **Roadmap & Milestone** — mencoba pengelompokan pekerjaan berdasarkan target yang ingin dicapai.
+- **Kanban Board** — melihat task dalam kolom Todo, Doing, dan Done.
+- **Settings** — menyesuaikan kepadatan tampilan dan menyimpan preferensi.
+- **Profile** — mengatur nama dan informasi profil lokal.
 
-Gunakan Node.js 22.12+ atau 24 LTS dan npm.
+## Mulai menggunakan
 
-```sh
-npm install
-npm run dev
-```
+1. Buka **Projects**, lalu pilih **New project**.
+2. Isi nama dan deskripsi project, lalu simpan.
+3. Klik kartu project untuk membuka ringkasannya.
+4. Pilih **Buka mock Milestone & Kanban** untuk mencoba contoh planning.
+5. Pilih milestone, centang task, atau ubah statusnya. Beralih ke Kanban untuk melihat pekerjaan yang sama berdasarkan status.
 
-## Perintah
+**Milestone menjawab “target apa yang ingin dicapai?”, sedangkan Kanban menjawab “pekerjaannya sudah sampai mana?”.**
 
-- `npm run dev` — jalankan Electron dengan hot reload.
-- `npm run typecheck` — periksa TypeScript.
-- `npm run build` — periksa tipe dan build ke `out/`.
-- `npm start` — buka hasil build di Electron.
-- `npm run dist` — build installer Windows ke `dist/`.
+## Status pengembangan
 
-## Struktur
+Nexspace masih dalam tahap pengembangan awal. Halaman project, profil, dan preferensi menggunakan penyimpanan lokal di perangkat.
 
-- `src/main/` — lifecycle dan jendela Electron.
-- `src/preload/` — API terbatas melalui context bridge.
-- `src/renderer/src/` — antarmuka React dan Chakra UI.
+Roadmap dan Kanban saat ini berupa **mock interaktif** dengan task contoh. Perubahannya direset saat keluar halaman dan belum mengubah progress project asli.
 
-Renderer memakai context isolation dan sandbox, tanpa akses Node.js langsung.
-Mock antarmuka menyediakan empat halaman dengan `HashRouter`:
+## Arah pengembangan
 
-- `/#/` — Home, ringkasan dan pintasan project.
-- `/#/projects` — daftar, pencarian, filter, pembuatan project, dan preview status.
-- `/#/settings` — preferensi tampilan compact dan contoh pengaturan notifikasi.
-- `/#/profile` — profil lokal yang dapat diedit.
+- **Planning Docs** untuk kebutuhan, catatan, dan keputusan project.
+- **Tasks & Backlog** untuk memisahkan ide pekerjaan dari pekerjaan yang sudah masuk scope.
+- **Canvas** dengan Note Box, Task Box, dan Arrow untuk menghubungkan ide dengan pekerjaan.
+- **Progress otomatis dan review**: Planning → In Progress → Ready for Review → Finished. Progress 100% tetap memerlukan persetujuan sebelum Finished.
+- **Penyimpanan, backup, dan pemulihan** data project.
+- **Git dan terminal bawaan** untuk melanjutkan pekerjaan dari workspace yang sama.
+- **Project Links** untuk menyimpan pintasan Figma, Notion, dan referensi lainnya.
 
-Halaman berada di `src/renderer/src/features/<fitur>/pages/`, layout bersama di
-`components/layout/`, dan daftar route di `app/router.tsx`.
-Data contoh dan perubahan disimpan dalam localStorage dengan prefix `nexspace.mock.`.
-Notifikasi masih berupa preferensi mock. Belum ada akun online, sinkronisasi, atau pengelolaan file project.
-Edit kode di `src/`; folder `out/` dibuat ulang setiap build.
+Fitur dalam daftar ini merupakan rencana dan akan dikembangkan bertahap.
 
-## Warna
+## Tentang produk
 
-Semua warna aplikasi didefinisikan di `src/shared/palette.ts`, termasuk background
-jendela Electron. Ubah nilai di file ini untuk menyesuaikan palet.
+Untuk melihat arah produk lebih lanjut, baca [rencana pengembangan Nexspace](docs/product-development.md) dan [aturan planning serta status project](docs/project-planning.md).
 
-- CSS memakai `var(--nexspace-accent)`, `var(--nexspace-surface)`, dan variabel lainnya.
-- Komponen Chakra bisa mengimpor `colors` dari `src/shared/palette.ts`, misalnya `bg={colors.surface}`.
-- `src/renderer/src/theme/index.ts` mendaftarkan CSS variables secara global,
-  menghubungkannya ke semantic tokens Chakra, dan mengatur warna tombol serta focus ring.
+---
 
-Gunakan nama berdasarkan fungsi seperti `textMuted`, `border`, dan `accent` agar
-perubahan palet konsisten di semua halaman.
+<details>
+<summary><strong>Changelog · v0.1 — Dalam pengembangan</strong></summary>
+
+### 29-11-2026
+
+- Menambahkan mock Roadmap/Milestone dan Kanban yang dapat dibuka dari kartu project.
+- Task contoh dapat diperbarui melalui checklist atau pilihan status; progress milestone dan tampilan Kanban mengikuti data yang sama.
+- Menambahkan filter milestone pada Kanban, contoh task tanpa milestone, dan tombol reset contoh.
+- Memperbaiki pergeseran lebar halaman saat scrollbar muncul atau hilang.
+- Memperbarui scrollbar menjadi lebih tipis dengan warna yang mengikuti tema aplikasi.
+- Menyederhanakan README agar berfokus pada penggunaan aplikasi dan menambahkan changelog yang dapat dibuka/tutup.
+
+### 28-11-2026
+
+- Menyusun dokumen pengembangan produk: tujuan, target pengguna, use case, scope MVP, dan roadmap.
+- Merancang Canvas dengan Note Box, Task Box, dan Arrow, termasuk hubungan task dengan progress.
+- Membahas pemisahan Backlog dan pekerjaan dalam scope serta prioritas pengembangan fitur.
+
+### 23-11-2026
+
+- Memulai fondasi aplikasi Nexspace; tercatat pada commit awal repository.
+- Membuat tampilan awal Home, Projects, Settings, dan Profile beserta navigasinya.
+- Menambahkan mock pencarian dan pembuatan project, edit profil, serta preferensi lokal.
+- Memusatkan palet warna aplikasi agar tampilan konsisten.
+- Mencatat rancangan lifecycle Planning, In Progress, Ready for Review, dan Finished dengan persetujuan manual.
+
+</details>

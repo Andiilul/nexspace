@@ -3,6 +3,10 @@
 Catatan keputusan fitur — 23 November 2026.
 Dokumen ini mencatat rancangan; fitur belum diimplementasikan.
 
+Scope MVP, use case, Canvas, dan roadmap pengembangan dirangkum dalam
+[Dokumen Pengembangan Produk](product-development.md). Perhitungan todo di bawah
+mengacu pada task yang sudah masuk scope (Committed), bukan Backlog atau checklist catatan.
+
 ## Planning dan progress
 
 Setiap project memiliki planning berisi kebutuhan, roadmap, dan todo list dengan

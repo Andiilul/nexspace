@@ -6,6 +6,24 @@
   font-synthesis: none;
 }
 * { box-sizing: border-box; }
+/* Reserve the gutter even on short pages so route/filter changes do not shift content. */
+html { scrollbar-gutter: stable; }
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-track { background: var(--nexspace-scrollbar-track); }
+::-webkit-scrollbar-thumb {
+  background: var(--nexspace-scrollbar-thumb);
+  border: 1px solid var(--nexspace-scrollbar-track);
+  border-radius: 999px;
+}
+::-webkit-scrollbar-thumb:hover { background: var(--nexspace-scrollbar-thumb-hover); }
+::-webkit-scrollbar-thumb:active { background: var(--nexspace-scrollbar-thumb-active); }
+::-webkit-scrollbar-corner { background: var(--nexspace-scrollbar-track); }
+@supports not selector(::-webkit-scrollbar) {
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--nexspace-scrollbar-thumb) var(--nexspace-scrollbar-track);
+  }
+}
 body { margin: 0; }
 button, input, textarea, select { font: inherit; }
 button, a { transition: background .18s, border-color .18s, color .18s; }

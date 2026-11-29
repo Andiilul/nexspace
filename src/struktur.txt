@@ -1,0 +1,57 @@
+Folder PATH listing for volume DILUL
+Volume serial number is 1043-04F3
+D:.
+|   struktur.txt
+|   
++---main
+|       index.ts
+|       
++---preload
+|       index.ts
+|       
++---renderer
+|   |   index.html
+|   |   
+|   \---src
+|       |   App.tsx
+|       |   env.d.ts
+|       |   main.tsx
+|       |   styles.css
+|       |   
+|       +---app
+|       |       router.tsx
+|       |       workspace.tsx
+|       |       
+|       +---components
+|       |   +---layout
+|       |   |       AppLayout.tsx
+|       |   |       
+|       |   \---ui
+|       |           PageHeading.tsx
+|       |           
+|       +---features
+|       |   +---home
+|       |   |   \---pages
+|       |   |           HomePage.tsx
+|       |   |           
+|       |   +---profile
+|       |   |   \---pages
+|       |   |           ProfilePage.tsx
+|       |   |           
+|       |   +---projects
+|       |   |   +---components
+|       |   |   |       ProjectCard.tsx
+|       |   |   |       
+|       |   |   \---pages
+|       |   |           ProjectsPage.tsx
+|       |   |           
+|       |   \---settings
+|       |       \---pages
+|       |               SettingsPage.tsx
+|       |               
+|       \---theme
+|               index.ts
+|               
+\---shared
+        palette.ts
+        

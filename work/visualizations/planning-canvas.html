@@ -1,0 +1,160 @@
+<div id="nexspace-canvas-demo" aria-label="Ilustrasi Canvas Planning Nexspace">
+  <style>
+    #nexspace-canvas-demo { --ns-bg:light-dark(#f8faf6,#0c0e12);--ns-panel:light-dark(#ffffff,#161b20);--ns-text:light-dark(#1e2920,#e9ebef);--ns-muted:light-dark(#566358,#a1adba);--ns-border:light-dark(#d5ddd1,#343d37);--ns-accent:light-dark(#44671d,#c0ed82);--ns-accent-bg:light-dark(#eaf2dd,#222e1b);--ns-note:light-dark(#fff3c7,#343020);--ns-note-text:light-dark(#4c411d,#eee0b5);color:var(--ns-text);font:14px/1.6 "Segoe UI",sans-serif; }
+    #nexspace-canvas-demo *{box-sizing:border-box}
+    #nexspace-canvas-demo [hidden]{display:none!important}
+    #nexspace-canvas-demo button{font:inherit;cursor:pointer}
+    #nexspace-canvas-demo h2,#nexspace-canvas-demo h3,#nexspace-canvas-demo p{margin:0}
+    #nexspace-canvas-demo .ns-window{background:var(--ns-bg);border:1px solid var(--ns-border);border-radius:12px;overflow:hidden}
+    #nexspace-canvas-demo .ns-header{padding:20px 22px 14px;border-bottom:1px solid var(--ns-border)}
+    #nexspace-canvas-demo .ns-crumb{font-size:12px;color:var(--ns-muted);margin-bottom:8px}
+    #nexspace-canvas-demo h2{font-size:20px;font-weight:500}
+    #nexspace-canvas-demo .ns-tabs{display:flex;gap:22px;flex-wrap:wrap;margin-top:16px;color:var(--ns-muted);font-size:12px}
+    #nexspace-canvas-demo .ns-tabs span{padding-bottom:8px}
+    #nexspace-canvas-demo .ns-tabs .ns-current{color:var(--ns-accent);border-bottom:2px solid var(--ns-accent)}
+    #nexspace-canvas-demo .ns-board{height:475px;position:relative;background-image:radial-gradient(var(--ns-border) 1px,transparent 1px);background-size:20px 20px}
+    #nexspace-canvas-demo .ns-connectors{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;color:var(--ns-muted)}
+    #nexspace-canvas-demo .ns-card{position:absolute;width:28%;background:var(--ns-panel);border:1px solid var(--ns-border);border-radius:10px;padding:14px;touch-action:pan-y;overflow-wrap:anywhere}
+    #nexspace-canvas-demo .ns-card[data-kind="note"]{background:var(--ns-note);color:var(--ns-note-text);transform:rotate(-2deg)}
+    #nexspace-canvas-demo .ns-card[data-kind="idea"]{background:var(--ns-accent-bg)}
+    #nexspace-canvas-demo .ns-card-head{display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:12px}
+    #nexspace-canvas-demo .ns-type{font-size:11px;letter-spacing:.7px;text-transform:uppercase}
+    #nexspace-canvas-demo .ns-grip{border:0;background:transparent;color:inherit;padding:4px 7px;cursor:grab;touch-action:none}
+    #nexspace-canvas-demo .ns-grip:active{cursor:grabbing}
+    #nexspace-canvas-demo h3{font-size:15px;font-weight:500;margin-bottom:8px}
+    #nexspace-canvas-demo .ns-card p{font-size:12px}
+    #nexspace-canvas-demo .ns-meta{font-size:11px;color:var(--ns-muted);margin-top:12px}
+    #nexspace-canvas-demo .ns-card[data-kind="note"] .ns-meta{color:inherit}
+    #nexspace-canvas-demo .ns-action{border:1px solid currentColor;color:inherit;background:transparent;border-radius:6px;padding:6px 9px;font-size:11px;margin-top:14px}
+    #nexspace-canvas-demo .ns-action:disabled{cursor:default;opacity:.7}
+    #nexspace-canvas-demo .ns-check{display:flex;gap:9px;align-items:flex-start;font-size:12px}
+    #nexspace-canvas-demo input[type="checkbox"]{accent-color:var(--ns-accent);margin-top:4px;flex-shrink:0}
+    #nexspace-canvas-demo .ns-badge{display:inline-block;background:var(--ns-accent-bg);color:var(--ns-accent);padding:2px 7px;border-radius:4px;font-size:11px;margin-top:10px}
+    #nexspace-canvas-demo .ns-bottom{padding:16px 22px;border-top:1px solid var(--ns-border);display:grid;gap:12px}
+    #nexspace-canvas-demo .ns-row{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+    #nexspace-canvas-demo .ns-summary{font-size:12px;color:var(--ns-muted)}
+    #nexspace-canvas-demo .ns-track{height:6px;background:var(--ns-border);border-radius:4px;overflow:hidden}
+    #nexspace-canvas-demo .ns-fill{height:100%;background:var(--ns-accent);width:0}
+    #nexspace-canvas-demo .ns-task-list{display:flex;gap:12px 24px;flex-wrap:wrap}
+    #nexspace-canvas-demo .ns-status{font-size:12px;min-height:20px;color:var(--ns-muted)}
+    @media(max-width:580px){
+      #nexspace-canvas-demo .ns-board{height:auto;display:grid;grid-template-columns:1fr;gap:18px;padding:20px}
+      #nexspace-canvas-demo .ns-card{position:relative;left:auto!important;top:auto!important;width:100%;transform:none!important}
+      #nexspace-canvas-demo .ns-connectors,#nexspace-canvas-demo .ns-grip{display:none}
+      #nexspace-canvas-demo .ns-header,#nexspace-canvas-demo .ns-bottom{padding-left:18px;padding-right:18px}
+    }
+  </style>
+  <section class="ns-window">
+    <header class="ns-header">
+      <div class="ns-crumb">Personal website / Planning</div>
+      <h2>Canvas · Peta ide website</h2>
+      <div class="ns-tabs" aria-label="Bagian Planning"><span>Docs</span><span>Roadmap</span><span>Tasks</span><span class="ns-current">Canvas</span></div>
+    </header>
+    <div class="ns-board" aria-label="Papan ide dengan hubungan antarcatatan dan task">
+      <svg class="ns-connectors" aria-label="Ide website terhubung ke catatan, spesifikasi, dan task" role="img"><defs><marker id="ns-canvas-arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M 1 1 L 7 4 L 1 7" fill="none" stroke="currentColor" stroke-width="1" /></marker></defs><g class="ns-lines" fill="none" stroke="currentColor" stroke-width="1.2" marker-end="url(#ns-canvas-arrow)"></g></svg>
+      <article class="ns-card" data-node="idea" data-kind="idea" style="left:3%;top:32%">
+        <div class="ns-card-head"><span class="ns-type">Ide utama</span><button class="ns-grip" aria-label="Geser ide utama; tombol panah untuk memindahkan">⠿</button></div>
+        <h3>Personal website</h3><p>Tempat menampilkan karya dan menerima peluang kolaborasi.</p><div class="ns-meta">Bebas ditulis dan dihubungkan</div>
+      </article>
+      <article class="ns-card" data-node="note" data-kind="note" style="left:36%;top:6%">
+        <div class="ns-card-head"><span class="ns-type">Sticky note</span><button class="ns-grip" aria-label="Geser sticky note; tombol panah untuk memindahkan">⠿</button></div>
+        <h3>Form kontak?</h3><p>Pengunjung bisa mengirim pesan tanpa membuka email.</p><button class="ns-action" id="ns-convert">Jadikan task →</button><div class="ns-meta" id="ns-note-meta">Ide · belum masuk progress</div>
+      </article>
+      <article class="ns-card" data-node="doc" data-kind="doc" style="left:69%;top:10%">
+        <div class="ns-card-head"><span class="ns-type">Tautan Docs</span><button class="ns-grip" aria-label="Geser referensi dokumen; tombol panah untuk memindahkan">⠿</button></div>
+        <h3>Spesifikasi kontak</h3><p>Nama, email, pesan.<br />Validasi dan konfirmasi terkirim.</p><div class="ns-meta">Referensi dokumen planning</div>
+      </article>
+      <article class="ns-card" data-node="task" data-kind="task" style="left:55%;top:61%">
+        <div class="ns-card-head"><span class="ns-type">Task tertaut · T-01</span><button class="ns-grip" aria-label="Geser kartu task; tombol panah untuk memindahkan">⠿</button></div>
+        <h3>Bangun halaman Home</h3><label class="ns-check"><input type="checkbox" data-task="home" /><span>Tandai selesai</span></label><span class="ns-badge" id="ns-task-state">Todo · dalam scope</span><div class="ns-meta">Task yang sama di List / Kanban</div>
+      </article>
+    </div>
+    <div class="ns-bottom">
+      <div class="ns-row"><span>Tasks dalam scope</span><span class="ns-summary" id="ns-progress-label">0 / 1 selesai · 0%</span></div>
+      <div class="ns-track" role="progressbar" aria-label="Progress project" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="ns-fill"></div></div>
+      <div class="ns-task-list"><label class="ns-check"><input type="checkbox" data-task="home" /><span>T-01 · Halaman Home</span></label><label class="ns-check" id="ns-new-task" hidden><input type="checkbox" data-task="contact" /><span>T-02 · Form kontak</span></label></div>
+      <p class="ns-status" id="ns-feedback" aria-live="polite">In Progress · 1 task dalam scope</p>
+    </div>
+  </section>
+  <script>
+    (() => {
+      const root = document.getElementById('nexspace-canvas-demo');
+      const board = root.querySelector('.ns-board');
+      const nodes = Array.from(root.querySelectorAll('[data-node]'));
+      const state = { converted: false, home: false, contact: false, positions: {} };
+      const saved = window.openai?.widgetState;
+      if (saved?.modelContent?.canvasExample) Object.assign(state, saved.modelContent.canvasExample);
+      if (saved?.privateContent?.positions) state.positions = saved.privateContent.positions;
+      function persist() {
+        window.openai?.setWidgetState?.({ modelContent: { canvasExample: { converted: state.converted, home: state.home, contact: state.contact } }, privateContent: { positions: state.positions } }).catch(() => {});
+      }
+      function drawLines() {
+        const g = root.querySelector('.ns-lines');
+        g.replaceChildren();
+        const b = board.getBoundingClientRect();
+        for (const [from, to] of [['idea','note'],['note','doc'],['idea','task']]) {
+          const a = root.querySelector(`[data-node="${from}"]`).getBoundingClientRect();
+          const z = root.querySelector(`[data-node="${to}"]`).getBoundingClientRect();
+          const x1 = a.right - b.left + 3, y1 = a.top + a.height / 2 - b.top;
+          const x2 = z.left - b.left - 5, y2 = z.top + z.height / 2 - b.top;
+          const line = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+          line.setAttribute('d', `M ${x1} ${y1} C ${x1 + 25} ${y1}, ${x2 - 25} ${y2}, ${x2} ${y2}`);
+          g.appendChild(line);
+        }
+      }
+      function render() {
+        root.querySelectorAll('[data-task]').forEach(input => { input.checked = Boolean(state[input.dataset.task]); });
+        root.querySelector('#ns-new-task').hidden = !state.converted;
+        const convert = root.querySelector('#ns-convert');
+        convert.disabled = state.converted;
+        convert.textContent = state.converted ? '✓ Tertaut ke T-02' : 'Jadikan task →';
+        root.querySelector('#ns-note-meta').textContent = state.converted ? 'Task · sudah masuk scope' : 'Ide · belum masuk progress';
+        const total = state.converted ? 2 : 1;
+        const done = Number(state.home) + (state.converted ? Number(state.contact) : 0);
+        const percent = Math.round(done / total * 100);
+        root.querySelector('#ns-progress-label').textContent = `${done} / ${total} selesai · ${percent}%`;
+        root.querySelector('.ns-fill').style.width = `${percent}%`;
+        root.querySelector('[role="progressbar"]').setAttribute('aria-valuenow', percent);
+        root.querySelector('#ns-task-state').textContent = state.home ? 'Done · dalam scope' : 'Todo · dalam scope';
+        root.querySelector('#ns-feedback').textContent = percent === 100 ? 'Ready for Review · menunggu persetujuan, belum Finished' : `In Progress · ${total} task dalam scope`;
+        nodes.forEach(node => { const position = state.positions[node.dataset.node]; if (position) { node.style.left = `${position.x}%`; node.style.top = `${position.y}%`; } });
+        requestAnimationFrame(drawLines);
+      }
+      root.querySelector('#ns-convert').addEventListener('click', () => { state.converted = true; render(); persist(); });
+      root.querySelectorAll('[data-task]').forEach(input => input.addEventListener('change', () => { state[input.dataset.task] = input.checked; render(); persist(); }));
+      function move(node, x, y) {
+        const maxX = Math.max(0, board.clientWidth - node.offsetWidth - 8);
+        const maxY = Math.max(0, board.clientHeight - node.offsetHeight - 8);
+        state.positions[node.dataset.node] = { x: Math.max(8, Math.min(maxX, x)) / board.clientWidth * 100, y: Math.max(8, Math.min(maxY, y)) / board.clientHeight * 100 };
+        render();
+      }
+      nodes.forEach(node => {
+        const grip = node.querySelector('.ns-grip');
+        grip.addEventListener('pointerdown', event => {
+          if (window.matchMedia('(max-width:580px)').matches) return;
+          event.preventDefault();
+          const x = node.offsetLeft, y = node.offsetTop, sx = event.clientX, sy = event.clientY;
+          grip.setPointerCapture(event.pointerId);
+          const onMove = e => move(node, x + e.clientX - sx, y + e.clientY - sy);
+          grip.addEventListener('pointermove', onMove);
+          grip.addEventListener('pointerup', () => { grip.removeEventListener('pointermove', onMove); persist(); }, { once: true });
+          grip.addEventListener('pointercancel', () => grip.removeEventListener('pointermove', onMove), { once: true });
+        });
+        grip.addEventListener('keydown', event => {
+          const delta = { ArrowLeft: [-12,0], ArrowRight: [12,0], ArrowUp: [0,-12], ArrowDown: [0,12] }[event.key];
+          if (!delta) return;
+          event.preventDefault(); move(node, node.offsetLeft + delta[0], node.offsetTop + delta[1]); persist();
+        });
+      });
+      window.addEventListener('openai:set_globals', event => {
+        const incoming = event.detail?.globals?.widgetState;
+        if (!incoming) return;
+        if (incoming.modelContent?.canvasExample) Object.assign(state, incoming.modelContent.canvasExample);
+        if (incoming.privateContent?.positions) state.positions = incoming.privateContent.positions;
+        render();
+      });
+      new ResizeObserver(drawLines).observe(board);
+      render();
+    })();
+  </script>
+</div>
