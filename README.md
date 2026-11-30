@@ -4,7 +4,7 @@
 
 <h1>Nexspace</h1>
 
-<p><em>My project folders were a mess, and I was too lazy to keep hunting them down.<br />So I built an app. Started out trying to do less work, ended up with one more project.</em></p>
+<p><em>My project folders were a mess, and I was too lazy to keep track of em.<br />So I built an app. Started out trying to do less work, ended up with one more project.</em></p>
 
 
 <p>
