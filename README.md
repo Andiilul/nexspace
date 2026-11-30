@@ -4,8 +4,8 @@
 
 <h1>Nexspace</h1>
 
-<p><strong>Your projects. Your space.</strong></p>
-<p>One place for your projects, ideas, and next steps.</p>
+<p><em>My project folders were a mess, and I was too lazy to keep hunting them down.<br />So I built an app. Started out trying to do less work, ended up with one more project.</em></p>
+
 
 <p>
   <img src="https://img.shields.io/badge/Windows-Desktop-C0ED82?style=flat-square&amp;labelColor=15191F&amp;color=C0ED82" alt="Windows desktop" />
