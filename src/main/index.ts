@@ -1,43 +1,96 @@
-import { app, BrowserWindow } from 'electron'
-import { join } from 'node:path'
-import { palette } from '../shared/palette'
+import { app, BrowserWindow, ipcMain } from "electron";
+import { join } from "node:path";
+import { palette } from "../shared/palette";
+import appIcon from "../../build/icon.ico?asset";
+
+ipcMain.handle("window:is-fullscreen", (event) => {
+	return BrowserWindow.fromWebContents(event.sender)?.isFullScreen() ?? false;
+});
 
 function createWindow(): void {
-  const window = new BrowserWindow({
-    width: 1200,
-    height: 800,
-    minWidth: 760,
-    minHeight: 560,
-    title: 'Nexspace',
-    backgroundColor: palette.canvas,
-    show: false,
-    autoHideMenuBar: true,
-    webPreferences: {
-      preload: join(__dirname, '../preload/index.js'),
-      contextIsolation: true,
-      nodeIntegration: false,
-      sandbox: true,
-    },
-  })
+	const window = new BrowserWindow({
+		width: 1200,
+		height: 800,
+		minWidth: 760,
+		minHeight: 560,
+		frame: false,
+		title: "Nexspace",
+		icon: appIcon,
+		backgroundColor: palette.canvas,
+		show: false,
+		autoHideMenuBar: true,
+		webPreferences: {
+			preload: join(__dirname, "../preload/index.js"),
+			contextIsolation: true,
+			nodeIntegration: false,
+			sandbox: true,
+		},
+	});
+	ipcMain.on("window:minimize", (event) => {
+		BrowserWindow.fromWebContents(event.sender)?.minimize();
+	});
 
-  window.once('ready-to-show', () => window.show())
-  window.webContents.setWindowOpenHandler(() => ({ action: 'deny' }))
-  window.webContents.on('will-navigate', (event) => event.preventDefault())
+	ipcMain.on("window:maximize", (event) => {
+		const win = BrowserWindow.fromWebContents(event.sender);
+		if (!win) return;
 
-  if (!app.isPackaged && process.env.ELECTRON_RENDERER_URL) {
-    void window.loadURL(process.env.ELECTRON_RENDERER_URL)
-  } else {
-    void window.loadFile(join(__dirname, '../renderer/index.html'))
-  }
+		win.isMaximized() ? win.unmaximize() : win.maximize();
+	});
+
+	ipcMain.on("window:close", (event) => {
+		BrowserWindow.fromWebContents(event.sender)?.close();
+	});
+	ipcMain.on("window:fullscreen", (event) => {
+		const win = BrowserWindow.fromWebContents(event.sender);
+		if (!win) return;
+
+		win.setFullScreen(!win.isFullScreen());
+	});
+
+	const sendFullscreenState = () => {
+		window.webContents.send("window:fullscreen-changed", window.isFullScreen());
+	};
+	window.on("enter-full-screen", sendFullscreenState);
+	window.on("leave-full-screen", sendFullscreenState);
+	window.webContents.on("before-input-event", (event, input) => {
+		if (input.key === "F11") {
+			event.preventDefault();
+			if (input.type === "keyDown" && !input.isAutoRepeat) {
+				window.setFullScreen(!window.isFullScreen());
+			}
+		}
+	});
+	window.once("ready-to-show", () => window.show());
+	if (!app.isPackaged) {
+		window.webContents.on("console-message", (details) => {
+			if (details.level === "error" || details.level === "warning") {
+				console.error(`[renderer:${details.level}] ${details.message} (${details.sourceId}:${details.lineNumber})`);
+			}
+		});
+		window.webContents.on("did-fail-load", (_event, code, description, url) => {
+			console.error(`[renderer:load] ${code} ${description} ${url}`);
+		});
+		window.webContents.on("render-process-gone", (_event, details) => {
+			console.error("[renderer:exit]", details);
+		});
+	}
+	window.webContents.setWindowOpenHandler(() => ({ action: "deny" }));
+	window.webContents.on("will-navigate", (event) => event.preventDefault());
+
+	if (!app.isPackaged && process.env.ELECTRON_RENDERER_URL) {
+		void window.loadURL(process.env.ELECTRON_RENDERER_URL);
+	} else {
+		void window.loadFile(join(__dirname, "../renderer/index.html"));
+	}
 }
 
 app.whenReady().then(() => {
-  createWindow()
-  app.on('activate', () => {
-    if (BrowserWindow.getAllWindows().length === 0) createWindow()
-  })
-})
+	createWindow();
+	app.on("activate", () => {
+		if (BrowserWindow.getAllWindows().length === 0) createWindow();
+	});
+});
 
-app.on('window-all-closed', () => {
-  if (process.platform !== 'darwin') app.quit()
-})
+app.on("window-all-closed", () => {
+	if (process.platform !== "darwin") app.quit();
+});

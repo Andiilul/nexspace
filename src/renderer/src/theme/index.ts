@@ -1,9 +1,21 @@
 import { createSystem, defaultConfig, defineConfig } from '@chakra-ui/react'
 import { colors, paletteCssVariables } from '../../../shared/palette'
 
+// Chromium supports this property; Chakra's style types do not list it.
+const nativeDragStyle = { WebkitUserDrag: 'none' }
+
 export const system = createSystem(defaultConfig, defineConfig({
   globalCss: {
     ':root': paletteCssVariables,
+    // Desktop UI: disable text selection and Chromium's native link/image dragging.
+    '*': { userSelect: 'none', ...nativeDragStyle },
+    'input, textarea, [contenteditable=""], [contenteditable="true"], [contenteditable="plaintext-only"], [contenteditable="true"] *, [data-selectable], [data-selectable] *': {
+      userSelect: 'text',
+    },
+    ':focus-visible': {
+      outline: `2px solid ${colors.focus}`,
+      outlineOffset: '2px',
+    },
     '::selection': { background: colors.accent, color: colors.accentContrast },
   },
   theme: {

@@ -192,7 +192,7 @@ export default function ProjectsPage() {
 										<div className="form-actions">
 											<Button
 												onClick={() =>
-													navigate(`/projects/${selected.id}/roadmap`)
+													navigate(`/projects/${selected.id}/overview`)
 												}
 											>
 												Open Project →

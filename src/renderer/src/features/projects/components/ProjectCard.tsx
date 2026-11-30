@@ -8,7 +8,6 @@ const statusColors = {
 	"In progress": { bg: colors.warningSoft, color: colors.warning },
 } satisfies Record<Project["status"], { bg: string; color: string }>;
 
-
 export default function ProjectCard({
 	project,
 	onOpen,

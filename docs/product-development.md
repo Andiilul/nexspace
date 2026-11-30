@@ -1,6 +1,6 @@
 # Nexspace — Dokumen Pengembangan Produk
 
-Tanggal: 28 November 2026  
+Tanggal pembaruan: 30 November 2026  
 Status: Draft v0.1 untuk dasar pengembangan  
 Platform awal yang diusulkan: Windows desktop  
 Pengguna awal: individu yang mengelola project pribadi atau pekerjaan freelance
@@ -16,8 +16,16 @@ perencanaan, pelaksanaan, hingga pemeriksaan hasil. Pengguna dapat menulis
 catatan, memetakan ide di Canvas, mengubah ide menjadi task, memantau progress,
 dan menyetujui penyelesaian project secara sadar.
 
-Arah pengembangan berikutnya adalah menghubungkan planning dengan pekerjaan
-developer melalui Git lokal, GitHub, dan terminal bawaan.
+Nexspace ditujukan untuk penggunaan personal secara offline pada satu perangkat.
+Tujuan utamanya adalah mengumpulkan project lokal yang tersebar di berbagai
+folder dalam satu lingkungan kerja, lalu menghubungkan planning dengan file,
+Git lokal, dan terminal. Penggunaan inti tidak memerlukan akun atau internet.
+
+Tidak ada backend server atau database jarak jauh milik Nexspace. Metadata dan
+planning disimpan di perangkat pengguna; source code tetap di folder asal.
+Integrasi GitHub bersifat opsional untuk melihat informasi repository dan aktivitas
+kontribusi menurut bulan/tahun. Teamwork merupakan kemungkinan jangka panjang,
+bukan scope implementasi sekarang.
 
 Nilai utama: **ide, pekerjaan, dan keputusan selesai berada dalam konteks project
 yang sama**. Project dengan checklist 100% tetap perlu review sebelum Finished.
@@ -30,8 +38,8 @@ yang sama**. Project dengan checklist 100% tetap perlu review sebelum Finished.
 4. Semua checklist selesai belum tentu berarti hasil project sudah diperiksa.
 5. Developer perlu berpindah antara perencanaan, repository, dan terminal.
 
-MVP memvalidasi empat masalah pertama. Integrasi pekerjaan developer diperkenalkan
-setelah alur planning stabil.
+Pengumpulan folder project lokal dan akses melalui Directory menjadi bagian inti
+arah produk. Implementasi file explorer, terminal, dan planning dilakukan bertahap.
 
 ## 3. Target pengguna dan kebutuhan
 
@@ -52,11 +60,13 @@ yang memberi persetujuan; belum ada reviewer dengan akun atau hak akses terpisah
 - Catatan dan task dapat dihubungkan secara visual tanpa menduplikasi task.
 - Progress transparan dan otomatis mengikuti pekerjaan dalam scope.
 - Data tersedia setelah aplikasi ditutup dan dibuka kembali, tanpa akun online.
+- Pengguna dapat menghubungkan root folder project lokal tanpa menyalin source code.
+- Fitur inti tetap berjalan tanpa GitHub, internet, atau layanan Nexspace.
 
 ### Di luar MVP
 
 - Kolaborasi realtime, komentar tim, assignment, dan approval multiuser.
-- Sinkronisasi cloud dan akses lintas perangkat.
+- Sinkronisasi cloud dan akses lintas perangkat; belum ada rencana implementasi saat ini.
 - Editor desain seperti Figma, drawing tools lengkap, dan pengolah dokumen selengkap Notion.
 - AI assistant, plugin marketplace, dan otomasi kompleks.
 - Git write operations, login GitHub, dan terminal bawaan; masuk roadmap lanjutan.
@@ -69,12 +79,13 @@ Ditinjau dari source repository saat dokumen ini dibuat:
 | --- | --- |
 | Desktop foundation | Electron, React, TypeScript, electron-vite, dan Chakra UI tersedia. |
 | Navigasi | Mock Home, Projects, Settings, dan Profile melalui HashRouter. |
+| Project detail | Sidebar kontekstual: Overview, Planning (Roadmap, Kanban, Canvas), dan Directory. Overview, Directory, serta Canvas masih berupa kerangka. |
 | Project | Daftar, pencarian/filter, pembuatan project, dan preview status sederhana. |
 | Penyimpanan | Data mock menggunakan localStorage dengan prefix `nexspace.mock.`. |
 | Tema | Warna aplikasi terpusat di `src/shared/palette.ts`. |
 | Lifecycle | Mock masih memakai Planning, In progress, dan Completed. Belum memakai aturan lifecycle baru. |
-| Planning / Tasks / Canvas | Belum diimplementasikan sebagai fitur aplikasi. Ilustrasi canvas terpisah bukan fitur production. |
-| Integrasi sistem | Preload baru mengekspos platform dan versi runtime; belum ada layanan Git, terminal, atau penyimpanan project melalui IPC. |
+| Planning / Tasks / Canvas | Roadmap dan Kanban berisi referensi interaktif dengan task demo bersama; perubahan sementara, belum persistence task production. Canvas masih kosong. |
+| Integrasi sistem | Preload mengekspos informasi runtime, kontrol window, dan status fullscreen. Belum ada layanan Directory, Git, terminal, atau persistence project melalui IPC. |
 
 ## 6. Struktur pengalaman pengguna
 
@@ -87,12 +98,14 @@ Nexspace
 │       ├── Overview
 │       │   └── Tujuan, ringkasan progress, dan aksi status/review
 │       ├── Planning
-│       │   ├── Docs
 │       │   ├── Roadmap
-│       │   ├── Tasks [List | Board]
+│       │   ├── Kanban
 │       │   └── Canvas
-│       ├── Changes [lanjutan: Git]
-│       └── Terminal [lanjutan]
+│       └── Directory
+│           ├── Root folder dan daftar file/folder
+│           ├── Buka di VS Code / Explorer
+│           ├── Terminal per project [rencana]
+│           └── Status Git lokal [rencana]
 ├── Settings
 └── Profile lokal
 ```
@@ -100,6 +113,23 @@ Nexspace
 Overview project adalah ringkasan; Docs adalah tempat penjelasan yang lebih panjang.
 Backlog dan pekerjaan dalam scope dapat dibedakan di Tasks, bukan dibuat sebagai
 dua database task terpisah.
+
+Di dalam project, sidebar utama berubah menjadi navigasi project dengan tombol
+Kembali ke semua project. Roadmap, Kanban, dan Canvas adalah submenu Planning,
+bukan tab berlapis. Setiap bagian mempunyai route sendiri; tampilan Planning
+saat ini dipilih melalui parameter `view`. Docs dan List tetap usulan lanjutan.
+
+### Directory dan folder lokal
+
+- Simpan `directoryPath` root folder pada metadata project, bukan salinan file.
+- Import existing: pilih folder, isi/konfirmasi nama, lalu hubungkan ke project.
+- Create new: pilih lokasi kerja, buat project melalui terminal, lalu hubungkan folder hasilnya.
+- Baca isi folder saat dibuka; folder besar seperti `node_modules`, `.git`, dan hasil build dapat disembunyikan dari tampilan.
+- Folder dipindah atau tidak tersedia: tampilkan status dan aksi pilih ulang lokasi tanpa menghapus planning.
+- File explorer berbentuk tree/list; grid opsional jika dibutuhkan nanti.
+- Terminal menggunakan root folder sebagai working directory dan tetap terikat pada project asal ketika navigasi berubah.
+- Buka di VS Code adalah aksi lokal; sediakan pesan jika editor/perintah `code` tidak tersedia.
+- Isi folder bukan bagian otomatis dari backup metadata Nexspace. Backup planning tidak berarti backup source code.
 
 ## 7. Scope MVP yang diusulkan
 
@@ -308,6 +338,20 @@ independen.
 
 ## 11. Arsitektur pengembangan
 
+### Operasi offline, penyimpanan, dan jaringan
+
+- Tidak ada akun Nexspace, backend server, database jarak jauh, upload project otomatis, atau telemetry yang direncanakan untuk penggunaan personal saat ini.
+- Metadata project, path folder, planning, preferensi, serta profil tetap lokal. Penyimpanan saat ini menggunakan localStorage; JSON berversi dan backup lokal masih rancangan berikutnya.
+- Path root adalah referensi lokasi, bukan izin untuk membaca atau mengirim seluruh file ke layanan online.
+- Status working tree, branch, dan riwayat commit repository dapat diperoleh lewat Git lokal tanpa login GitHub.
+- Login GitHub hanya opsional untuk informasi dari GitHub, termasuk aktivitas kontribusi bulanan/tahunan. Statistik kontribusi GitHub dibedakan dari hitungan commit repository lokal.
+- Saat integrasi GitHub digunakan, autentikasi dan pembacaan API tetap mengirim request ke GitHub. Tidak ada perantara backend Nexspace dan tidak ada upload file/planning otomatis.
+- Token integrasi, jika fitur dibuat, disimpan menggunakan penyimpanan kredensial sistem; tidak dimasukkan ke localStorage renderer, log, atau bundle ekspor project.
+- Terminal menjalankan perintah pengguna. Perintah seperti install dependency, clone, fetch, atau push dapat mengakses jaringan; offline adalah kemampuan fitur inti, bukan pemblokiran jaringan shell.
+- GitHub terputus atau belum login tidak menghalangi akses project, planning, Directory, dan Git lokal.
+
+### Batas proses
+
 ```text
 Renderer / React
   Halaman Planning, custom node, List, Board, dan progress
@@ -366,6 +410,10 @@ Urutan berbasis dependensi; belum ada komitmen tanggal rilis.
 | F — Git lokal | Pilih repository, branch aktif, status file, dan diff read-only. | Planning dapat dikaitkan dengan folder repository tanpa mengubah Git. |
 | G — Developer workspace | Staging/commit, terminal per project, lalu integrasi GitHub. | Setiap operasi mempunyai lifecycle, autentikasi, dan error handling yang sesuai. |
 
+Directory dikembangkan bertahap: import root folder dan daftar file, buka editor,
+kemudian terminal serta Git lokal. Integrasi GitHub terpisah dan opsional.
+Urutan tabel bukan persyaratan bahwa akses folder harus menunggu seluruh fitur planning selesai.
+
 Terminal dan GitHub adalah dua fitur terpisah. Status Git lokal tidak membutuhkan
 login GitHub. Terminal bukan syarat penggunaan fitur Planning.
 
@@ -392,6 +440,15 @@ Indikator yang dapat dicatat secara manual selama sesi:
 
 Belum ada target konversi atau retensi numerik. Tetapkan setelah baseline uji awal;
 telemetry otomatis dan pengiriman isi project bukan kebutuhan MVP.
+
+### Kemungkinan jangka panjang: teamwork
+
+Teamwork boleh dieksplorasi setelah pengalaman personal offline matang. Belum ada
+keputusan tentang akun, server, sinkronisasi, hosting, atau model kolaborasi.
+Implementasi sekarang tidak menambahkan infrastruktur tersebut. Jika arah ini
+diambil nanti, rancangan baru harus menjelaskan data apa yang dibagikan, izin
+anggota, konflik perubahan, dan perilaku offline. Pemakaian personal tetap tidak
+bergantung pada aktivasi teamwork.
 
 ## 15. Risiko dan mitigasi
 

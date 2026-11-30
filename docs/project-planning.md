@@ -3,6 +3,16 @@
 Catatan keputusan fitur — 23 November 2026.
 Dokumen ini mencatat rancangan; fitur belum diimplementasikan.
 
+Pembaruan konteks — 30 November 2026: aturan lifecycle di dokumen ini masih
+rancangan. Roadmap dan Kanban sudah mempunyai referensi interaktif berbasis data
+demo di halaman Planning; data demo belum menjadi task production.
+
+Nexspace berfokus pada penggunaan personal offline, menghubungkan folder project
+lokal dan menyimpan metadata/planning di perangkat. Tidak ada backend database
+Nexspace. GitHub adalah integrasi online opsional; Git lokal tidak membutuhkan
+login GitHub. Teamwork hanya kemungkinan pengembangan jangka panjang, di luar
+scope sekarang. Detail batas penyimpanan dan jaringan ada di dokumen produk.
+
 Scope MVP, use case, Canvas, dan roadmap pengembangan dirangkum dalam
 [Dokumen Pengembangan Produk](product-development.md). Perhitungan todo di bawah
 mengacu pada task yang sudah masuk scope (Committed), bukan Backlog atau checklist catatan.

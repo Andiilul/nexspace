@@ -1,6 +1,12 @@
 interface Window {
-  nexspace: {
-    platform: string
-    versions: { electron: string; chrome: string }
-  }
+	nexspace: {
+		platform: string;
+		versions: { electron: string; chrome: string };
+		minimize: () => void;
+		maximize: () => void;
+		close: () => void;
+		fullscreen: () => void;
+		getFullscreen: () => Promise<boolean>;
+		onFullscreenChange: (callback: (fullscreen: boolean) => void) => () => void;
+	};
 }

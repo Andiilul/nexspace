@@ -1,8 +1,8 @@
 import { useState } from 'react'
 import { Button } from '@chakra-ui/react'
-import { Link, useParams } from 'react-router'
+import { useParams, useSearchParams } from 'react-router'
 import { useWorkspace } from '../../../app/workspace'
-import './roadmap-mock.css'
+import './project-planning.css'
 
 type Status = 'todo' | 'doing' | 'done'
 type DemoTask = { id: string; title: string; milestoneId: string | null; status: Status }
@@ -25,19 +25,21 @@ const seed: DemoTask[] = [
   { id: 'T-08', title: 'Rapikan teks bantuan', milestoneId: null, status: 'todo' },
 ]
 
-export default function RoadmapMockPage() {
+export default function ProjectPlanningPage() {
   const { projectId } = useParams()
   const { projects } = useWorkspace()
   const project = projects.find((item) => item.id === projectId)
   // The route is keyed by projectId so a different project's demo starts fresh.
   return project ? <RoadmapDemo key={project.id} projectName={project.name} /> : (
-    <div className="empty-state"><h1>Project tidak ditemukan</h1><Link to="/projects">Kembali ke Projects</Link></div>
+    <div className="empty-state"><h1>Project tidak ditemukan</h1></div>
   )
 }
 
 function RoadmapDemo({ projectName }: { projectName: string }) {
   const [tasks, setTasks] = useState<DemoTask[]>(seed)
-  const [view, setView] = useState<'roadmap' | 'board'>('roadmap')
+  const [params] = useSearchParams()
+  const requestedView = params.get('view')
+  const view = requestedView === 'kanban' || requestedView === 'canvas' ? requestedView : 'roadmap'
   const [filter, setFilter] = useState('all')
   const [selected, setSelected] = useState('mvp')
   const done = tasks.filter((task) => task.status === 'done').length
@@ -55,13 +57,13 @@ function RoadmapDemo({ projectName }: { projectName: string }) {
     </div>
   }
 
+  if (view === 'canvas') return null
+
   return <div className="rm-demo">
-    <Link to="/projects" className="rm-back">← Kembali ke Projects</Link>
     <div className="page-heading"><div><p className="eyebrow">PLANNING · CONTOH INTERAKTIF</p><h1>{projectName}</h1><p className="muted">Satu kumpulan task, dua cara melihat pekerjaan.</p></div><Button variant="outline" onClick={() => { setTasks(seed); setFilter('all'); setSelected('mvp') }}>Reset contoh</Button></div>
     <div className="rm-notice">Mock saja · data contoh untuk project ini, tidak mengubah status atau task project asli. Perubahan direset saat keluar halaman.</div>
     <div className="rm-overall" aria-live="polite"><span>{done} dari {tasks.length} task selesai</span><strong>{Math.round(done / tasks.length * 100)}%</strong></div>
     <Progress done={done} total={tasks.length} label="Progress task contoh" />
-    <div className="rm-controls"><div className="filter-tabs" aria-label="Tampilan planning"><button aria-pressed={view === 'roadmap'} className={view === 'roadmap' ? 'selected' : ''} onClick={() => setView('roadmap')}>Roadmap / Milestone</button><button aria-pressed={view === 'board'} className={view === 'board' ? 'selected' : ''} onClick={() => setView('board')}>Kanban Board</button></div></div>
 
     {view === 'roadmap' ? <>
       <div className="rm-caption"><h2>Target apa yang ingin dicapai?</h2><p>Setiap milestone adalah hasil penting, dengan task sebagai pekerjaan untuk mencapainya. Pilih tahap untuk melihat detail.</p></div>
@@ -86,3 +88,4 @@ function Progress({ done, total, label }: { done: number; total: number; label: 
   const percent = total ? Math.round(done / total * 100) : 0
   return <div className="rm-progress" role="progressbar" aria-label={label} aria-valuemin={0} aria-valuemax={100} aria-valuenow={percent}><div style={{ width: `${percent}%` }} /></div>
 }
+

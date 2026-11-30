@@ -1,4 +1,5 @@
 import { createContext, useContext, useState, type ReactNode } from "react";
+import type { PaletteId } from "../../../shared/palette";
 
 export type Project = {
 	id: string;
@@ -9,7 +10,7 @@ export type Project = {
 	color: string;
 };
 type Profile = { name: string; role: string; email: string; bio: string };
-type Preferences = { compact: boolean; notifications: boolean };
+type Preferences = { compact: boolean; notifications: boolean; palette?: PaletteId };
 const seed: Project[] = [
 	{
 		id: "1",
@@ -69,7 +70,7 @@ function useWorkspaceState() {
 	});
 	const [preferences, setPreferences] = useStored<Preferences>(
 		"nexspace.mock.preferences",
-		{ compact: false, notifications: true },
+		{ compact: false, notifications: true, palette: 'midnight' },
 	);
 	return {
 		projects,
