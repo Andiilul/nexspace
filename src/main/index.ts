@@ -1,4 +1,4 @@
-import { app, BrowserWindow, ipcMain } from "electron";
+import { app, BrowserWindow, ipcMain, shell } from "electron";
 import { join } from "node:path";
 import { palette } from "../shared/palette";
 import appIcon from "../../build/icon.ico?asset";
@@ -46,6 +46,15 @@ function createWindow(): void {
 
 		win.setFullScreen(!win.isFullScreen());
 	});
+	ipcMain.handle("open-external", async (_event, url) => {
+		const parsed = new URL(url);
+
+		if (!["https:", "http:"].includes(parsed.protocol)) {
+			throw new Error("Protokol tidak diizinkan");
+		}
+
+		await shell.openExternal(parsed.href);
+	});
 
 	const sendFullscreenState = () => {
 		window.webContents.send("window:fullscreen-changed", window.isFullScreen());
@@ -64,7 +73,9 @@ function createWindow(): void {
 	if (!app.isPackaged) {
 		window.webContents.on("console-message", (details) => {
 			if (details.level === "error" || details.level === "warning") {
-				console.error(`[renderer:${details.level}] ${details.message} (${details.sourceId}:${details.lineNumber})`);
+				console.error(
+					`[renderer:${details.level}] ${details.message} (${details.sourceId}:${details.lineNumber})`,
+				);
 			}
 		});
 		window.webContents.on("did-fail-load", (_event, code, description, url) => {

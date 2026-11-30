@@ -6,7 +6,7 @@ contextBridge.exposeInMainWorld("nexspace", {
 		electron: process.versions.electron,
 		chrome: process.versions.chrome,
 	},
-
+	openExternal: (url: string): Promise<void> => ipcRenderer.invoke("open-external", url),
 	minimize: () => ipcRenderer.send("window:minimize"),
 	maximize: () => ipcRenderer.send("window:maximize"),
 	close: () => ipcRenderer.send("window:close"),

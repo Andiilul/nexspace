@@ -2,6 +2,7 @@ interface Window {
 	nexspace: {
 		platform: string;
 		versions: { electron: string; chrome: string };
+		openExternal: (url: string) => Promise<void>;
 		minimize: () => void;
 		maximize: () => void;
 		close: () => void;

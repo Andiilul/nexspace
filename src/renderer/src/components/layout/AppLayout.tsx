@@ -2,8 +2,10 @@ import { NavLink, Outlet, useLocation, useMatch } from "react-router";
 import ProjectSidebar from "../../features/projects/components/ProjectSidebar";
 import { useWorkspace } from "../../app/workspace";
 import TitleBar from "./TitleBar";
-import { Image } from "@chakra-ui/react";
+import { Image, Text } from "@chakra-ui/react";
 import logo from "../../../../../images/logo/Logo Icon Only.svg";
+import { NSPButton } from "../ui/NSPButton";
+import { colors } from "../../../../shared/palette";
 
 const links = [
 	{ to: "/", label: "Home", icon: "⌂" },
@@ -14,7 +16,7 @@ const links = [
 export default function AppLayout() {
 	const { profile, preferences } = useWorkspace();
 	const location = useLocation();
-	const projectMatch = useMatch('/projects/:projectId/*');
+	const projectMatch = useMatch("/projects/:projectId/*");
 	const current =
 		links.find(
 			(link) =>
@@ -23,33 +25,48 @@ export default function AppLayout() {
 		)?.label ?? "Home";
 	return (
 		<div>
-			<TitleBar/>
+			<TitleBar />
 			<div className={`app-shell ${preferences.compact ? "compact" : ""}`}>
 				<aside className="sidebar">
 					<NavLink to="/" className="brand" aria-label="Nexspace home">
-						<Image src={logo} alt="" width="48px" height="40px" objectFit="contain" flexShrink="0" /> nexspace
+						<Image
+							src={logo}
+							alt=""
+							width="48px"
+							height="40px"
+							objectFit="contain"
+							flexShrink="0"
+						/>{" "}
+						nexspace
 						<span className="lime-dot">.</span>
 					</NavLink>
-					{projectMatch ? <ProjectSidebar key={projectMatch.params.projectId} projectId={projectMatch.params.projectId!} /> : <>
-					<div className="workspace-label">PERSONAL WORKSPACE</div>
-					<nav aria-label="Main navigation">
-						{links.map((link) => (
-							<NavLink
-								key={link.to}
-								to={link.to}
-								end
-								aria-label={link.label}
-								className={`nav-link ${location.pathname === link.to || (link.to === "/projects" && location.pathname.startsWith("/projects/")) ? "active" : ""}`}
-							>
-								<span className="nav-icon" aria-hidden="true">
-									{link.icon}
-								</span>
-								<span className="nav-text">{link.label}</span>
-								{link.to === "/" && <span className="nav-key">01</span>}
-							</NavLink>
-						))}
-					</nav>
-					</>}
+					{projectMatch ? (
+						<ProjectSidebar
+							key={projectMatch.params.projectId}
+							projectId={projectMatch.params.projectId!}
+						/>
+					) : (
+						<>
+							<div className="workspace-label">PERSONAL WORKSPACE</div>
+							<nav aria-label="Main navigation">
+								{links.map((link) => (
+									<NavLink
+										key={link.to}
+										to={link.to}
+										end
+										aria-label={link.label}
+										className={`nav-link ${location.pathname === link.to || (link.to === "/projects" && location.pathname.startsWith("/projects/")) ? "active" : ""}`}
+									>
+										<span className="nav-icon" aria-hidden="true">
+											{link.icon}
+										</span>
+										<span className="nav-text">{link.label}</span>
+										{link.to === "/" && <span className="nav-key">01</span>}
+									</NavLink>
+								))}
+							</nav>
+						</>
+					)}
 					<div className="sidebar-bottom">
 						<div className="local-note">
 							<span className="status-dot" /> Your own little universe
@@ -85,11 +102,22 @@ export default function AppLayout() {
 						<Outlet />
 					</main>
 					<footer className="footer">
-						<span>NEXSPACE / YOUR SPACE TO CREATE</span>
-						<span>
+						<Text fontSize={"x-small"}>NEXSPACE / YOUR SPACE TO CREATE</Text>
+						<Text fontSize={"x-small"}>
 							Desktop · v1.0.0 by{" "}
-							<a href="https://github.com/Andiilul">@Andiilul</a>
-						</span>
+							<NSPButton
+								height={"auto"}
+								variant={"ghost"}
+								padding={0}
+								width={"max-content"}
+								color={colors.accent}
+								onClick={() =>
+									window.nexspace.openExternal("https://github.com/Andiilul")
+								}
+							>
+								@Andiilul
+							</NSPButton>
+						</Text>
 					</footer>
 				</div>
 			</div>

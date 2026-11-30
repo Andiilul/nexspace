@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Button } from '@chakra-ui/react'
-import { useParams, useSearchParams } from 'react-router'
+import { Navigate, useParams } from 'react-router'
 import { useWorkspace } from '../../../app/workspace'
 import './project-planning.css'
 
@@ -37,9 +37,7 @@ export default function ProjectPlanningPage() {
 
 function RoadmapDemo({ projectName }: { projectName: string }) {
   const [tasks, setTasks] = useState<DemoTask[]>(seed)
-  const [params] = useSearchParams()
-  const requestedView = params.get('view')
-  const view = requestedView === 'kanban' || requestedView === 'canvas' ? requestedView : 'roadmap'
+  const { planningView: view } = useParams()
   const [filter, setFilter] = useState('all')
   const [selected, setSelected] = useState('mvp')
   const done = tasks.filter((task) => task.status === 'done').length
@@ -58,6 +56,7 @@ function RoadmapDemo({ projectName }: { projectName: string }) {
   }
 
   if (view === 'canvas') return null
+  if (view !== 'roadmap' && view !== 'kanban') return <Navigate to="../planning/roadmap" replace />
 
   return <div className="rm-demo">
     <div className="page-heading"><div><p className="eyebrow">PLANNING · CONTOH INTERAKTIF</p><h1>{projectName}</h1><p className="muted">Satu kumpulan task, dua cara melihat pekerjaan.</p></div><Button variant="outline" onClick={() => { setTasks(seed); setFilter('all'); setSelected('mvp') }}>Reset contoh</Button></div>
