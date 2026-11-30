@@ -1,0 +1,188 @@
+Enum project_status {
+  planning
+  in_progress
+  completed
+  approved
+  archived
+}
+
+Enum milestone_status {
+  not_started
+  in_progress
+  completed
+}
+
+Enum task_status {
+  todo
+  doing
+  done
+}
+
+Enum task_scope {
+  backlog
+  committed
+}
+
+Table Profile {
+  profileID text [pk, not null]
+  name text [not null]
+  avatar text
+  createdAt text [not null]
+  updatedAt text [not null]
+}
+
+Table Project {
+  projectID text [pk, not null]
+  name text [not null]
+  description text [not null, default: '']
+  github text
+  figma text
+  notion text
+  localdir text
+  status project_status [not null, default: 'planning']
+  createdAt text [not null]
+  updatedAt text [not null]
+
+  Note: '''
+    Menghapus project menghapus seluruh data pengelolaannya.
+    Folder asli yang ditunjuk localdir tidak ikut dihapus.
+  '''
+}
+
+Table ProjectMilestone {
+  milestoneID text [pk, not null]
+  projectID text [not null]
+  name text [not null]
+  description text [not null, default: '']
+  dueDate text
+  status milestone_status [not null, default: 'not_started']
+  createdAt text [not null]
+  updatedAt text [not null]
+
+  indexes {
+    (projectID, milestoneID) [unique]
+  }
+
+  Note: '''
+    Sebelum milestone dihapus, trigger SQLite harus mengubah
+    milestoneID pada task terkait menjadi NULL.
+    projectID dan task tetap dipertahankan.
+  '''
+}
+
+Table ProjectTask {
+  taskID text [pk, not null]
+  projectID text [not null]
+  milestoneID text
+  name text [not null]
+  description text [not null, default: '']
+  dueDate text
+  status task_status [not null, default: 'todo']
+  scope task_scope [not null, default: 'backlog']
+  createdAt text [not null]
+  updatedAt text [not null]
+
+  indexes {
+    (projectID, milestoneID)
+    milestoneID
+  }
+
+  Note: '''
+    Task wajib memiliki project.
+    Milestone bersifat opsional.
+    Jika milestone diisi, milestone harus berasal dari project yang sama.
+  '''
+}
+
+Table ProjectNotes {
+  noteID text [pk, not null]
+  projectID text [not null]
+  title text [not null]
+  content text [not null, note: 'Serialized RichText JSON']
+  createdAt text [not null]
+  updatedAt text [not null]
+
+  indexes {
+    (projectID, createdAt)
+  }
+
+  Note: '''
+    Progress Notes terpisah dari task dan catatan canvas.
+    Tidak memengaruhi perhitungan progress project.
+  '''
+}
+
+Table ProjectCanvas {
+  canvasID text [pk, not null]
+  projectID text [not null]
+  name text [not null]
+
+  nodes text [
+    not null,
+    default: '[]',
+    note: 'Serialized CanvasNode[] JSON, termasuk warna setiap node'
+  ]
+
+  edges text [
+    not null,
+    default: '[]',
+    note: 'Serialized CanvasEdge[] JSON, termasuk warna setiap arrow'
+  ]
+
+  viewport text [
+    not null,
+    default: '{"x":0,"y":0,"zoom":1}',
+    note: 'Serialized CanvasViewport JSON'
+  ]
+
+  schemaVersion integer [not null, default: 1]
+  createdAt text [not null]
+  updatedAt text [not null]
+
+  indexes {
+    projectID
+  }
+
+  Note: '''
+    Satu project dapat memiliki banyak canvas.
+    Node dan edge tersimpan dalam row canvas sebagai JSON.
+    Menghapus canvas otomatis menghapus node dan edge di dalamnya.
+    Task asli yang dirujuk Task Box tidak ikut dihapus.
+  '''
+}
+
+// ONE TO MANY:
+// Satu project memiliki banyak milestone, task, notes, dan canvas.
+// Menghapus project menghapus seluruh record terkait.
+
+Ref: ProjectMilestone.projectID > Project.projectID [delete: cascade]
+
+Ref: ProjectTask.projectID > Project.projectID [delete: cascade]
+
+Ref: ProjectNotes.projectID > Project.projectID [delete: cascade]
+
+Ref: ProjectCanvas.projectID > Project.projectID [delete: cascade]
+
+// OPTIONAL ONE TO MANY:
+// Satu milestone memiliki banyak task.
+// Satu task boleh tidak memiliki milestone.
+//
+// Composite FK memastikan milestone dan task berada dalam project yang sama.
+//
+// Jangan gunakan SET NULL pada composite FK ini:
+// projectID wajib terisi.
+//
+// Migration SQLite harus menambahkan BEFORE DELETE trigger pada milestone
+// untuk mengosongkan hanya ProjectTask.milestoneID sebelum penghapusan.
+
+Ref: ProjectTask.(projectID, milestoneID) > ProjectMilestone.(projectID, milestoneID) [delete: no action]
+
+// Profile berdiri sendiri untuk penggunaan personal.
+// Tidak ada relasi Profile → Project pada schema saat ini.
+//
+// Enum DBML nantinya diterjemahkan menjadi TEXT + CHECK di SQLite.
+// createdAt / updatedAt menggunakan string datetime ISO 8601.
+// dueDate menggunakan tanggal YYYY-MM-DD.
+//
+// Referensi taskID serta sourceNodeID/targetNodeID di dalam JSON canvas
+// divalidasi oleh aplikasi, bukan foreign key SQLite.

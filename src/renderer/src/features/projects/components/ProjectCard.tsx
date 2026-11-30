@@ -3,6 +3,8 @@ import type { Project } from "../../../app/workspace";
 import { colors } from "../../../../../shared/palette";
 
 const statusColors = {
+  Approved: { bg: colors.successSoft, color: colors.success },
+  Archived: { bg: colors.surfaceRaised, color: colors.textMuted },
 	Completed: { bg: colors.successSoft, color: colors.success },
 	Planning: { bg: colors.blueSoft, color: colors.blue },
 	"In progress": { bg: colors.warningSoft, color: colors.warning },

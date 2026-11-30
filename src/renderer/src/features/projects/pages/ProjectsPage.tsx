@@ -20,7 +20,7 @@ export default function ProjectsPage() {
 			(filter === "All projects" || p.status === filter) &&
 			`${p.name} ${p.description}`.toLowerCase().includes(query.toLowerCase()),
 	);
-	function create(event: React.FormEvent) {
+	async function create(event: React.FormEvent) {
 		event.preventDefault();
 		if (!name.trim()) return;
 		const project: Project = {
@@ -31,7 +31,7 @@ export default function ProjectsPage() {
 			category: "Personal",
 			color: "purple",
 		};
-		setProjects([project, ...projects]);
+		if (!(await setProjects([project, ...projects]))) return;
 		setName("");
 		setDescription("");
 		setParams({});
@@ -50,7 +50,7 @@ export default function ProjectsPage() {
 			/>
 			<div className="project-toolbar">
 				<div className="filter-tabs" aria-label="Filter projects">
-					{["All projects", "In progress", "Planning", "Completed"].map(
+					{["All projects", "In progress", "Planning", "Completed", "Approved", "Archived"].map(
 						(tab) => (
 							<button
 								key={tab}
@@ -184,7 +184,7 @@ export default function ProjectsPage() {
 													)
 												}
 											>
-												{["Planning", "In progress", "Completed"].map((s) => (
+												{["Planning", "In progress", "Completed", "Approved", "Archived"].map((s) => (
 													<option key={s}>{s}</option>
 												))}
 											</select>
@@ -199,7 +199,7 @@ export default function ProjectsPage() {
 											</Button>
 										</div>
 										<p className="subtle-note">
-											Contoh planning interaktif menggunakan task demo.
+											Buka planning, catatan, dan directory project.
 										</p>
 									</>
 								)

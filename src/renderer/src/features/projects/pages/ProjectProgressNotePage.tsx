@@ -9,6 +9,8 @@ import {
 } from "@chakra-ui/react";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { colors } from "../../../../../shared/palette";
+import RichText from "../../../components/ui/RichText";
+import { useProjectDetails } from "./ProjectDetailPage";
 import { NSPButton } from "../../../components/ui/NSPButton";
 
 type ProgressNotePreview = {
@@ -20,70 +22,7 @@ type ProgressNotePreview = {
 
 type ViewMode = "all" | "single";
 
-const notes: ProgressNotePreview[] = [
-	{
-		id: "note-3",
-		date: "2026-11-30",
-		title: "Navigasi project sudah lebih rapi",
-		content: (
-			<>
-				<p>
-					Sidebar project sudah dipisahkan dari navigasi utama.{" "}
-					<strong>Overview, Planning, dan Directory</strong> sekarang lebih
-					mudah dijangkau.
-				</p>
-				<p>Untuk sesi berikutnya:</p>
-				<ul>
-					<li>Mulai dari dialog pemilihan root folder.</li>
-					<li>Tampilkan isi folder sebagai list sederhana.</li>
-					<li>Periksa kondisi ketika folder sudah dipindahkan.</li>
-				</ul>
-				<blockquote>
-					Fokus dulu pada membaca folder. Terminal bisa menyusul.
-				</blockquote>
-			</>
-		),
-	},
-	{
-		id: "note-2",
-		date: "2026-11-29",
-		title: "Lanjutkan hubungan roadmap dan kanban",
-		content: (
-			<>
-				<p>
-					Kedua tampilan memakai <strong>task yang sama</strong>. Perubahan
-					status harus tetap terlihat ketika berpindah tampilan.
-				</p>
-				<p>
-					Masih perlu memeriksa filter milestone dan task yang belum punya
-					milestone. <em>Jangan lupa mencoba kolom yang kosong.</em>
-				</p>
-				<p>
-					Setelah selesai, jalankan <code>npm run build</code> untuk memeriksa
-					perubahan.
-				</p>
-			</>
-		),
-	},
-	{
-		id: "note-1",
-		date: "2026-11-28",
-		title: "Catatan kecil sebelum berhenti",
-		content: (
-			<>
-				<p>
-					Tampilan awal sudah cukup untuk dilanjutkan. Tidak perlu merapikan
-					semua detail sekaligus.
-				</p>
-				<ol>
-					<li>Selesaikan navigasi project.</li>
-					<li>Siapkan tempat untuk catatan sesi.</li>
-					<li>Baru lanjutkan akses folder lokal.</li>
-				</ol>
-			</>
-		),
-	},
-];
+
 
 const formatDate = (date: string) =>
 	new Intl.DateTimeFormat("id-ID", {
@@ -99,8 +38,15 @@ const formatShortDate = (date: string) =>
 	}).format(new Date(`${date}T12:00:00`));
 
 export default function ProjectProgressNotePage() {
+  const { details } = useProjectDetails();
+  if (!details.notes.length) return <Text color={colors.textMuted}>Belum ada Progress Notes pada project ini.</Text>;
+  const notes = details.notes.map((note) => ({ id: note.noteID, date: note.createdAt.slice(0, 10), title: note.title, content: <RichText content={note.content} /> }));
+  return <ProgressNotesView key={details.project.projectID} notes={notes} />;
+}
+
+function ProgressNotesView({ notes }: { notes: ProgressNotePreview[] }) {
 	const [viewMode, setViewMode] = useState<ViewMode>("all");
-	const [activeId, setActiveId] = useState(notes[0].id);
+	const [activeId, setActiveId] = useState(notes[0]?.id ?? "");
 
 	// Independent scroll containers
 	const navigationRef = useRef<HTMLDivElement>(null);
@@ -113,7 +59,7 @@ export default function ProjectProgressNotePage() {
 	const activeNote = notes[activeIndex] ?? notes[0];
 
 	const displayedNotes =
-		viewMode === "all" ? notes : [activeNote];
+		viewMode === "all" ? notes : activeNote ? [activeNote] : [];
 
 	// Scroll only the notes container.
 	const scrollToNote = (id: string) => {

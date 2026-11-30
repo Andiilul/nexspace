@@ -1,21 +1,40 @@
-import { Box, Heading, Text } from '@chakra-ui/react'
-import { Link, Outlet, useParams } from 'react-router'
-import { useWorkspace } from '../../../app/workspace'
+import { Box, Heading, Text, Button, Stack } from '@chakra-ui/react'
+import { Link, Outlet, useParams, useOutletContext } from 'react-router'
+import { useEffect, useState, useCallback } from 'react'
+import type { ProjectDetails } from '../../../../../shared/types/project'
+
+type ProjectContext = { details: ProjectDetails; refresh: () => Promise<void> }
+export const useProjectDetails = () => useOutletContext<ProjectContext>()
 
 
 export default function ProjectDetailPage() {
   const { projectId } = useParams()
-  const { projects } = useWorkspace()
-  const project = projects.find((item) => item.id === projectId)
+  return <ProjectDetailContent key={projectId} projectID={projectId!} />
+}
 
-  if (!project) {
+function ProjectDetailContent({ projectID }: { projectID: string }) {
+  const [details, setDetails] = useState<ProjectDetails | null>(null)
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState('')
+  const refresh = useCallback(async () => {
+    setError('')
+    try { setDetails(await window.nexspace.projects.details(projectID)) }
+    catch (error) { setError(error instanceof Error ? error.message : 'Gagal membaca project.') }
+    finally { setLoading(false) }
+  }, [projectID])
+  useEffect(() => { void refresh() }, [refresh])
+
+  if (loading) return <Text role="status">Loading project…</Text>
+  if (error) return <Stack gap="3"><Text role="alert">{error}</Text><Button onClick={() => void refresh()}>Try again</Button></Stack>
+
+  if (!details) {
     return <Box><Text mb="4">Project tidak ditemukan.</Text><Link to="/projects">← Projects</Link></Box>
   }
 
   return (
     <Box>
-      <Heading mb="6">{project.name}</Heading>
-      <Outlet context={{ project }} />
+      <Heading mb="6">{details.project.name}</Heading>
+      <Outlet context={{ details, refresh } satisfies ProjectContext} />
     </Box>
   )
 }

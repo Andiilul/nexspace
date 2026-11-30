@@ -1,4 +1,4 @@
-import { createContext, useContext, useState, type ReactNode } from "react";
+import { createContext, useContext, useState, useEffect, useCallback, type ReactNode } from "react";
 import type { PaletteId } from "../../../shared/palette";
 
 export type Project = {
@@ -6,45 +6,18 @@ export type Project = {
 	name: string;
 	description: string;
 	category: string;
-	status: "In progress" | "Planning" | "Completed";
+	status: "In progress" | "Planning" | "Completed" | "Approved" | "Archived";
 	color: string;
 };
 type Profile = { name: string; role: string; email: string; bio: string };
 type Preferences = { compact: boolean; notifications: boolean; palette?: PaletteId };
-const seed: Project[] = [
-	{
-		id: "1",
-		name: "Nexspace desktop",
-		description: "A little space for your next big idea.",
-		category: "Development",
-		status: "In progress",
-		color: "lime",
-	},
-	{
-		id: "2",
-		name: "Brand exploration",
-		description: "Finding a visual language that feels like us.",
-		category: "Design",
-		status: "In progress",
-		color: "purple",
-	},
-	{
-		id: "3",
-		name: "Personal website",
-		description: "Selected work, stories, and things I make.",
-		category: "Development",
-		status: "Planning",
-		color: "blue",
-	},
-	{
-		id: "4",
-		name: "Reading corner",
-		description: "Notes and ideas from the books on my shelf.",
-		category: "Personal",
-		status: "Completed",
-		color: "orange",
-	},
-];
+const statusLabels = {
+  planning: 'Planning', in_progress: 'In progress', completed: 'Completed', approved: 'Approved', archived: 'Archived',
+} as const;
+function toDisplayProject(project: import('../../../shared/types/project').Project): Project {
+  return { id: project.projectID, name: project.name, description: project.description,
+    status: statusLabels[project.status], category: 'Local project', color: 'lime' };
+}
 function useStored<T>(key: string, fallback: T) {
 	const [value, setValue] = useState<T>(() => {
 		try {
@@ -61,7 +34,38 @@ function useStored<T>(key: string, fallback: T) {
 	return [value, save] as const;
 }
 function useWorkspaceState() {
-	const [projects, setProjects] = useStored("nexspace.mock.projects", seed);
+	const [projects, updateProjects] = useState<Project[]>([]);
+  const [projectsLoading, setProjectsLoading] = useState(true);
+  const [projectsError, setProjectsError] = useState('');
+  const refreshProjects = useCallback(async () => {
+    setProjectsLoading(true);
+    setProjectsError('');
+    try {
+      const rows = await window.nexspace.projects.list();
+      updateProjects(rows.map(toDisplayProject));
+    } catch (error) {
+      setProjectsError(error instanceof Error ? error.message : 'Gagal membaca project.');
+    } finally { setProjectsLoading(false); }
+  }, []);
+  useEffect(() => { void refreshProjects(); }, [refreshProjects]);
+  async function setProjects(next: Project[]) {
+    const changed = next.filter((item) => {
+      const old = projects.find((project) => project.id === item.id);
+      return !old || old.name !== item.name || old.description !== item.description || old.status !== item.status;
+    });
+    try {
+      const rows = await window.nexspace.projects.save(changed.map((item) => ({
+        projectID: item.id, name: item.name, description: item.description,
+        status: (Object.keys(statusLabels) as Array<keyof typeof statusLabels>).find((key) => statusLabels[key] === item.status)!,
+      })));
+      updateProjects(rows.map(toDisplayProject));
+      setProjectsError('');
+      return true;
+    } catch (error) {
+      setProjectsError(error instanceof Error ? error.message : 'Gagal menyimpan project.');
+      return false;
+    }
+  }
 	const [profile, setProfile] = useStored<Profile>("nexspace.mock.profile", {
 		name: "Andi",
 		role: "Designer & developer",
@@ -74,6 +78,7 @@ function useWorkspaceState() {
 	);
 	return {
 		projects,
+        projectsLoading, projectsError, refreshProjects,
 		setProjects,
 		profile,
 		setProfile,
@@ -85,8 +90,12 @@ const Context = createContext<ReturnType<typeof useWorkspaceState> | null>(
 	null,
 );
 export function WorkspaceProvider({ children }: { children: ReactNode }) {
+	const state = useWorkspaceState();
 	return (
-		<Context.Provider value={useWorkspaceState()}>{children}</Context.Provider>
+		<Context.Provider value={state}>
+        {state.projectsLoading ? <p role="status">Loading projects…</p> : state.projectsError ?
+          <><div role="alert">{state.projectsError} <button onClick={() => void state.refreshProjects()}>Try again</button></div>{children}</> : children}
+      </Context.Provider>
 	);
 }
 export function useWorkspace() {

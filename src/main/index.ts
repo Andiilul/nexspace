@@ -2,6 +2,9 @@ import { app, BrowserWindow, ipcMain, shell } from "electron";
 import { join } from "node:path";
 import { palette } from "../shared/palette";
 import appIcon from "../../build/icon.ico?asset";
+import { initializeDatabase, closeDatabase } from "./db";
+import { seedDatabase } from "./db/seed";
+import { registerProjectsIpc } from "./ipc/projects.ipc";
 
 ipcMain.handle("window:is-fullscreen", (event) => {
 	return BrowserWindow.fromWebContents(event.sender)?.isFullScreen() ?? false;
@@ -96,11 +99,18 @@ function createWindow(): void {
 }
 
 app.whenReady().then(() => {
+	const database = initializeDatabase();
+	registerProjectsIpc();
+	if (!app.isPackaged && process.env.NEXSPACE_SEED === "1") {
+		console.log("[database:seed]", seedDatabase(database));
+	}
 	createWindow();
 	app.on("activate", () => {
 		if (BrowserWindow.getAllWindows().length === 0) createWindow();
 	});
 });
+
+app.on("will-quit", closeDatabase);
 
 app.on("window-all-closed", () => {
 	if (process.platform !== "darwin") app.quit();

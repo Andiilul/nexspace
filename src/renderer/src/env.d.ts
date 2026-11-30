@@ -1,5 +1,6 @@
 interface Window {
 	nexspace: {
+		projects: import('../../shared/types/project').ProjectsApi;
 		platform: string;
 		versions: { electron: string; chrome: string };
 		openExternal: (url: string) => Promise<void>;

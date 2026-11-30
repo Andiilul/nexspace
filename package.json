@@ -5,7 +5,11 @@
   "main": "./out/main/index.js",
   "scripts": {
     "dev": "electron-vite dev",
+    "dev:seed": "node scripts/dev-seed.cjs",
     "typecheck": "tsc --noEmit",
+    "test:db": "node scripts/check-database.cjs",
+    "test:seed": "node scripts/check-seed.cjs",
+    "test:projects": "node scripts/check-project-services.cjs",
     "build": "npm run typecheck && electron-vite build",
     "start": "electron-vite preview",
     "dist": "npm run build && electron-builder --win",

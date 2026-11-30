@@ -79,12 +79,12 @@ Ditinjau dari source repository saat dokumen ini dibuat:
 | --- | --- |
 | Desktop foundation | Electron, React, TypeScript, electron-vite, dan Chakra UI tersedia. |
 | Navigasi | Mock Home, Projects, Settings, dan Profile melalui HashRouter. |
-| Project detail | Sidebar kontekstual: Overview, Planning (Roadmap, Kanban, Canvas), dan Directory. Overview, Directory, serta Canvas masih berupa kerangka. |
+| Project detail | Sidebar kontekstual, Overview dengan statistik SQLite, Planning, Progress Notes, dan Directory. Canvas menampilkan jumlah data tersimpan; Directory masih kerangka. |
 | Project | Daftar, pencarian/filter, pembuatan project, dan preview status sederhana. |
-| Penyimpanan | Data mock menggunakan localStorage dengan prefix `nexspace.mock.`. |
+| Penyimpanan | Project dan data turunan membaca SQLite melalui service/IPC/preload. Pembuatan dan perubahan status project/task tersimpan. Profile dan preferensi masih localStorage; data project lama belum dimigrasikan. Lihat [database lokal](database.md). |
 | Tema | Warna aplikasi terpusat di `src/shared/palette.ts`. |
 | Lifecycle | Mock masih memakai Planning, In progress, dan Completed. Belum memakai aturan lifecycle baru. |
-| Planning / Tasks / Canvas | Roadmap dan Kanban berisi referensi interaktif dengan task demo bersama; perubahan sementara, belum persistence task production. Canvas masih kosong. |
+| Planning / Tasks / Canvas | Roadmap/Kanban membaca milestone dan task SQLite; status task tersimpan. Progress Notes membaca catatan per project. Canvas editor belum tersedia. |
 | Integrasi sistem | Preload mengekspos informasi runtime, kontrol window, dan status fullscreen. Belum ada layanan Directory, Git, terminal, atau persistence project melalui IPC. |
 
 ## 6. Struktur pengalaman pengguna
