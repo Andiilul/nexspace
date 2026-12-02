@@ -1,6 +1,6 @@
 # Nexspace — Dokumen Pengembangan Produk
 
-Tanggal pembaruan: 30 November 2026  
+Tanggal pembaruan: 1 Desember 2026
 Status: Draft v0.1 untuk dasar pengembangan  
 Platform awal yang diusulkan: Windows desktop  
 Pengguna awal: individu yang mengelola project pribadi atau pekerjaan freelance
@@ -151,17 +151,17 @@ saat ini dipilih melalui parameter `view`. Docs dan List tetap usulan lanjutan.
 
 - Buat, edit, dan hapus task dengan judul, deskripsi, prioritas, serta milestone opsional.
 - Status task: Todo, Doing, Done.
-- Scope task: Backlog atau Committed (masuk scope project).
+- Status task: Backlog → Todo → Doing → Done. Tidak ada field scope terpisah.
 - List dan Board/Kanban membaca data task yang sama; board memiliki kolom Todo → Doing → Done.
 - Checkbox dicentang berarti Done; pembatalan centang mengembalikan task ke Todo.
-- Pengguna dapat memindahkan task Backlog ke Committed dan sebaliknya.
+- Pengguna dapat memindahkan task antarstatus. Backlog belum dihitung dalam progress.
 - Deadline opsional dapat menyusul jika menghambat penyelesaian MVP.
 
 ### 7.4 Roadmap sederhana
 
 - Buat dan urutkan milestone, misalnya Setup → MVP → Testing → Release.
 - Kaitkan task dengan milestone.
-- Penyelesaian milestone diturunkan dari task Committed yang terkait, bukan checklist duplikat.
+- Penyelesaian milestone diturunkan dari task aktif (Todo/Doing/Done) yang terkait, bukan checklist duplikat.
 - Milestone tanpa task tidak dianggap selesai otomatis.
 - Kalender, Gantt chart, dan dependency antar-milestone berada di luar MVP.
 
@@ -172,7 +172,7 @@ Nama fitur: **Canvas**. Setiap project memiliki satu canvas pada MVP.
 | Komponen | Isi / perilaku | Pengaruh ke progress |
 | --- | --- | --- |
 | Note Box | Teks bebas untuk ide dan catatan; tanpa checkbox. | Tidak ada. |
-| Task Box | Referensi task asli, judul, checkbox, dan status. | Mengikuti task aslinya jika Committed. |
+| Task Box | Referensi task asli, judul, checkbox, dan status. | Mengikuti task aslinya jika berstatus Todo, Doing, atau Done. |
 | Arrow | Garis berarah penghubung box; label opsional. | Tidak ada. |
 
 Interaksi minimum:
@@ -182,7 +182,7 @@ Interaksi minimum:
 - Hubungkan box menggunakan Arrow; hapus koneksi yang tidak diperlukan.
 - Pan dan zoom; simpan posisi box dan viewport.
 - Aksi **Jadikan task** pada Note Box membuat task dan mengganti box tersebut menjadi Task Box.
-- Saat konversi, pilih Backlog atau Committed; usulan default adalah Backlog.
+- Saat konversi, pilih status Backlog atau Todo; usulan default adalah Backlog.
 - Usulan konversi: baris pertama menjadi judul task, seluruh catatan dipertahankan dalam deskripsi.
 
 Arrow pada MVP hanya menunjukkan hubungan visual. Arrow A → B tidak mengunci B
@@ -191,7 +191,7 @@ dari canvas, bukan task asli. Penghapusan box juga membersihkan arrow terkait.
 
 ### 7.6 Progress dan persetujuan selesai
 
-- Progress dihitung otomatis dari task Committed.
+- Progress dihitung otomatis dari task aktif (Todo/Doing/Done).
 - Semua task selesai membawa project aktif ke Ready for Review, bukan Finished.
 - Aksi **Approve & finish** wajib dilakukan manual.
 - Pengguna bisa membuka kembali project yang sudah selesai.
@@ -213,12 +213,12 @@ dari canvas, bukan task asli. Penghapusan box juga membersihkan arrow terkait.
 | --- | --- | --- | --- |
 | UC-01 | Membuat project | Isi nama → buat project → buka Planning. | Project baru berstatus Planning, progress 0%. |
 | UC-02 | Mengumpulkan ide | Tulis Docs dan tambahkan Note Box; hubungkan dengan Arrow. | Ide tersimpan tanpa mengubah progress. |
-| UC-03 | Mengubah ide menjadi pekerjaan | Pilih Note Box → Jadikan task → pilih scope. | Satu task baru dan satu Task Box yang merujuk task tersebut. |
-| UC-04 | Menetapkan rencana | Pilih task dari Backlog → Committed → kaitkan milestone. | Scope dan jumlah pekerjaan jelas. |
-| UC-05 | Mulai bekerja | Ubah project Planning → In Progress; kerjakan task. | Progress mengikuti task Committed yang Done. |
+| UC-03 | Mengubah ide menjadi pekerjaan | Pilih Note Box → Jadikan task → pilih status awal. | Satu task baru dan satu Task Box yang merujuk task tersebut. |
+| UC-04 | Menetapkan rencana | Pilih task dari Backlog → Todo → kaitkan milestone. | Scope dan jumlah pekerjaan jelas. |
+| UC-05 | Mulai bekerja | Ubah project Planning → In Progress; kerjakan task. | Progress mengikuti task aktif (Todo/Doing/Done) yang Done. |
 | UC-06 | Memakai tampilan berbeda | Selesaikan task melalui Canvas, List, atau Board. | Semua tampilan menampilkan task dan progress yang sama. |
 | UC-07 | Mereview hasil | Semua task selesai → Ready for Review → periksa hasil → Approve & finish. | Project Finished setelah persetujuan manual. |
-| UC-08 | Menemukan revisi | Batalkan checklist atau tambahkan task Committed yang belum selesai. | Progress turun, project kembali In Progress. |
+| UC-08 | Menemukan revisi | Batalkan checklist atau tambahkan task aktif (Todo/Doing/Done) yang belum selesai. | Progress turun, project kembali In Progress. |
 | UC-09 | Menyimpan ide setelah selesai | Tambah Note Box atau task Backlog. | Project tetap Finished karena scope belum berubah. |
 | UC-10 | Melanjutkan sesi | Tutup aplikasi → buka lagi → pilih project. | Dokumen, task, status, dan posisi canvas dipulihkan. |
 | UC-11 | Menghapus representasi task | Hapus Task Box dari Canvas. | Task tetap ada di Tasks; progress tidak berubah. |
@@ -229,8 +229,8 @@ dari canvas, bukan task asli. Penghapusan box juga membersihkan arrow terkait.
 ### 9.1 Progress
 
 ```text
-total = jumlah task dengan scope committed
-done  = jumlah task committed dengan status done
+total = jumlah task dengan status todo, doing, atau done
+done  = jumlah task dengan status done
 progress = total == 0 ? 0 : done / total × 100
 ready = total > 0 && done == total
 ```
@@ -259,7 +259,7 @@ Aturan utama mengikuti [catatan lifecycle](project-planning.md):
 - Hanya Ready for Review yang dapat menjadi Finished melalui persetujuan manual.
 - Finished dapat dikembalikan ke Ready for Review lewat Reopen review.
 - Ready for Review / Finished kembali In Progress ketika perubahan task membuat `ready` salah.
-- Tanpa task Committed, progress 0% dan project tidak memenuhi syarat review.
+- Tanpa task aktif (Todo/Doing/Done), progress 0% dan project tidak memenuhi syarat review.
 
 Usulan untuk kasus tepi yang belum disepakati secara eksplisit:
 
@@ -281,14 +281,13 @@ yang diusulkan, bukan pengganti tipe source yang sudah ada secara otomatis.
 | Entitas | Field utama |
 | --- | --- |
 | Project | id, name, description, status, archivedAt, createdAt, updatedAt, approvedAt. |
-| Task | id, projectId, milestoneId, title, description, status, scope, priority, createdAt, updatedAt. |
+| Task | id, projectId, milestoneId, title, description, status, priority, createdAt, updatedAt. |
 | PlanningDocument | id, projectId, title, content, createdAt, updatedAt. |
 | Milestone | id, projectId, title, description, order. |
 | ProjectCanvas | id, projectId, title, nodes, edges, viewport, schemaVersion, updatedAt. |
 
 ```ts
-type TaskStatus = 'todo' | 'doing' | 'done'
-type TaskScope = 'backlog' | 'committed'
+type TaskStatus = 'backlog' | 'todo' | 'doing' | 'done'
 type ProjectStatus =
   | 'planning'
   | 'in_progress'
@@ -381,11 +380,11 @@ MVP dianggap siap diuji pengguna ketika seluruh skenario berikut terpenuhi:
 
 - Project baru berada di Planning dengan progress 0%.
 - Menambah Docs, Note Box, Arrow, dan task Backlog tidak mengubah progress.
-- Dua task Committed dengan satu Done menghasilkan 50%, tanpa bergantung tampilan yang digunakan.
+- Dua task aktif (Todo/Doing/Done) dengan satu Done menghasilkan 50%, tanpa bergantung tampilan yang digunakan.
 - Perubahan task dari Canvas langsung konsisten di List, Board, Roadmap, dan Overview.
 - Konversi Note Box membuat tepat satu task, mempertahankan teks, dan tidak menduplikasi task setelah reload.
 - Dua Task Box yang merujuk task yang sama tidak menambah total pekerjaan.
-- Semua task Committed Done pada project In Progress menghasilkan Ready for Review.
+- Semua task aktif (Todo/Doing/Done) Done pada project In Progress menghasilkan Ready for Review.
 - Finished tidak dapat dipilih langsung dari Planning atau In Progress.
 - Persetujuan manual dari Ready for Review menghasilkan Finished.
 - Task belum selesai ditambahkan ke scope Finished menyebabkan In Progress dan progress baru.
@@ -403,7 +402,7 @@ Urutan berbasis dependensi; belum ada komitmen tanggal rilis.
 | Tahap | Hasil | Syarat keluar |
 | --- | --- | --- |
 | A — Domain & storage | Enum baru, task store, aturan progress/transisi, API preload, JSON berversi. | Penyimpanan dan transisi teruji; migrasi data mock ditentukan. |
-| B — Planning inti | Project detail, Docs sederhana, task List, Backlog/Committed, dan review. | Satu project bisa melewati siklus sampai Finished. |
+| B — Planning inti | Project detail, Docs sederhana, task List, Backlog/Todo, dan review. | Satu project bisa melewati siklus sampai Finished. |
 | C — Tampilan kerja | Kanban dan milestone sederhana. | Semua tampilan memakai task yang sama tanpa perbedaan progress. |
 | D — Canvas | Note Box, Task Box, Arrow, konversi task, pan/zoom, persistence. | Task tersinkron dan canvas pulih setelah restart. |
 | E — MVP beta | Backup/restore, ekspor/impor, aksesibilitas, empty/error states. | Seluruh kriteria penerimaan MVP terpenuhi. |
@@ -425,7 +424,7 @@ pengguna. Angka ini rencana pengujian, bukan hasil atau bukti permintaan pasar.
 Amati apakah pengguna dapat:
 
 1. Membuat project, menulis ide, dan menetapkan scope tanpa bantuan langsung.
-2. Memahami perbedaan Note Box, task Backlog, dan task Committed.
+2. Memahami perbedaan Note Box, task Backlog, dan task aktif (Todo/Doing/Done).
 3. Melanjutkan pekerjaan dari Canvas atau Tasks tanpa mencatat ulang.
 4. Menjelaskan mengapa 100% belum berarti Finished.
 5. Menutup aplikasi dan melanjutkan tanpa kehilangan data.
@@ -455,7 +454,7 @@ bergantung pada aktivasi teamwork.
 | Risiko | Mitigasi |
 | --- | --- |
 | Scope terlalu luas karena Docs, Kanban, Canvas, Git, dan terminal sekaligus. | Selesaikan tahapan A–E; developer tools menyusul. |
-| Progress membingungkan ketika ide baru muncul. | Pisahkan Backlog/Committed dan jelaskan dampak sebelum memasukkan task ke scope. |
+| Progress membingungkan ketika ide baru muncul. | Pisahkan Backlog/Todo dan jelaskan dampak sebelum memasukkan task ke scope. |
 | Task berbeda di beberapa tampilan. | Satu data task; canvas hanya menyimpan taskId. |
 | Data hilang atau rusak. | Autosave, validasi versi, atomic replacement, backup valid terakhir, dan ekspor. |
 | Canvas sulit dipakai dengan keyboard atau layar kecil. | Sediakan aksi node yang dapat diakses dan tampilan List sebagai jalur kerja lengkap. |

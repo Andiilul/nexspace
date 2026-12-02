@@ -13,14 +13,10 @@ Enum milestone_status {
 }
 
 Enum task_status {
+  backlog
   todo
   doing
   done
-}
-
-Enum task_scope {
-  backlog
-  committed
 }
 
 Table Profile {
@@ -56,6 +52,7 @@ Table ProjectMilestone {
   description text [not null, default: '']
   dueDate text
   status milestone_status [not null, default: 'not_started']
+  order integer [not null, default: 0, note: 'Zero-based order within project']
   createdAt text [not null]
   updatedAt text [not null]
 
@@ -78,7 +75,6 @@ Table ProjectTask {
   description text [not null, default: '']
   dueDate text
   status task_status [not null, default: 'todo']
-  scope task_scope [not null, default: 'backlog']
   createdAt text [not null]
   updatedAt text [not null]
 

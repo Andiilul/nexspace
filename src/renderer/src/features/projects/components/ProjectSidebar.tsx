@@ -1,19 +1,18 @@
-import { Box, Button, Flex, Stack, Text } from "@chakra-ui/react";
+import { Box, Button, Flex, Stack } from "@chakra-ui/react";
 import { Link, NavLink } from "react-router";
 import { useState } from "react";
-import { useWorkspace } from "../../../app/workspace";
 import { colors } from "../../../../../shared/palette";
 
 export default function ProjectSidebar({ projectId }: { projectId: string }) {
-	const { projects } = useWorkspace();
 	const [expanded, setExpanded] = useState(true);
-	const project = projects.find((item) => item.id === projectId);
 	const base = `/projects/${encodeURIComponent(projectId)}`;
 
 	function item(to: string, label: string, nested = false) {
 		return (
 			<Box
 				asChild
+				minWidth="0"
+				overflowWrap="anywhere"
 				px="4"
 				py="3"
 				pl={nested ? "9" : "4"}
@@ -28,7 +27,7 @@ export default function ProjectSidebar({ projectId }: { projectId: string }) {
 	}
 
 	return (
-		<Stack mt="12" gap={"12px"}>
+		<Stack mt={{ base: "4", md: "12" }} gap="3" minWidth="0" width="full">
 			<Box
 				asChild
 				display="block"
@@ -57,7 +56,7 @@ export default function ProjectSidebar({ projectId }: { projectId: string }) {
 					id="project-planning-navigation"
 					direction="column"
 					gap="1"
-					hidden={!expanded}
+					display={expanded ? "flex" : "none"}
 				>
 					{item(`${base}/planning/roadmap`, "Roadmap", true)}
 					{item(`${base}/planning/kanban`, "Kanban", true)}

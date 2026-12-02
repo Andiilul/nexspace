@@ -1,4 +1,7 @@
 import { ipcMain } from 'electron'
+import { registerCrudIpc } from './crud.ipc'
+import { saveCanvas } from '../services/canvas.service'
+import type { SaveCanvasInput } from '../../shared/types/canvas'
 import { getProjects, getProjectDetails, saveProjects, setTaskStatus } from '../services/service'
 import type { FetchProjectsParams, SaveProjectInput, ProjectTask } from '../../shared/types/project'
 
@@ -8,6 +11,8 @@ function id(value: unknown): asserts value is string {
 }
 
 export function registerProjectsIpc(): void {
+  registerCrudIpc()
+  ipcMain.handle('projects:canvas-save', (_event, input: SaveCanvasInput) => saveCanvas(input))
   ipcMain.handle('projects:list', (_event, params: FetchProjectsParams = {}) => {
     if (!params || typeof params !== 'object' ||
       (params.search !== undefined && typeof params.search !== 'string') ||
@@ -30,7 +35,7 @@ export function registerProjectsIpc(): void {
   })
   ipcMain.handle('projects:task-status', (_event, projectID: string, taskID: string, status: ProjectTask['status']) => {
     id(projectID); id(taskID)
-    if (!['todo', 'doing', 'done'].includes(status)) throw new Error('Status task tidak valid.')
-    setTaskStatus(projectID, taskID, status)
+    if (!['backlog', 'todo', 'doing', 'done'].includes(status)) throw new Error('Status task tidak valid.')
+    return setTaskStatus(projectID, taskID, status)
   })
 }

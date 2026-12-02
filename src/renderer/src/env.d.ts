@@ -1,5 +1,6 @@
 interface Window {
 	nexspace: {
+		zoom: import('../../shared/zoom').ZoomApi;
 		projects: import('../../shared/types/project').ProjectsApi;
 		platform: string;
 		versions: { electron: string; chrome: string };

@@ -42,33 +42,33 @@ export function seedDatabase(db: DatabaseSync): { createdProjects: number } {
 
       const insertMilestone = db.prepare(`
         INSERT INTO ProjectMilestone
-          (milestoneID, projectID, name, description, dueDate, status, createdAt, updatedAt)
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+          (milestoneID, projectID, name, description, dueDate, status, "order", createdAt, updatedAt)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
       `)
       for (const milestone of [
-        { id: 'seed-discover', name: 'Explore your workspace', description: 'Find your way around projects and planning.', dueDate: '2026-12-01', status: 'completed' },
-        { id: 'seed-plan', name: 'Plan your next steps', description: 'Connect tasks, notes, and milestones.', dueDate: '2026-12-07', status: 'in_progress' },
-        { id: 'seed-review', name: 'Review your work', description: 'Check the results before approving the project.', dueDate: '2026-12-14', status: 'not_started' },
+        { order: 0, id: 'seed-discover', name: 'Explore your workspace', description: 'Find your way around projects and planning.', dueDate: '2026-12-01', status: 'completed' },
+        { order: 1, id: 'seed-plan', name: 'Plan your next steps', description: 'Connect tasks, notes, and milestones.', dueDate: '2026-12-07', status: 'in_progress' },
+        { order: 2, id: 'seed-review', name: 'Review your work', description: 'Check the results before approving the project.', dueDate: '2026-12-14', status: 'not_started' },
       ]) {
         insertMilestone.run(milestone.id, completeProjectID, milestone.name, milestone.description,
-          milestone.dueDate, milestone.status, timestamp, timestamp)
+          milestone.dueDate, milestone.status, milestone.order, timestamp, timestamp)
       }
 
       const insertTask = db.prepare(`
         INSERT INTO ProjectTask
-          (taskID, projectID, milestoneID, name, description, dueDate, status, scope, createdAt, updatedAt)
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+          (taskID, projectID, milestoneID, name, description, dueDate, status, createdAt, updatedAt)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
       `)
       for (const task of [
-        { id: 'seed-task-explore', milestone: 'seed-discover', name: 'Explore the project sidebar', description: 'Visit Overview, Planning, Progress Notes, and Directory.', dueDate: '2026-12-01', status: 'done', scope: 'committed' },
-        { id: 'seed-task-roadmap', milestone: 'seed-discover', name: 'Read the example milestones', description: 'Milestones describe outcomes; tasks describe the work.', dueDate: null, status: 'done', scope: 'committed' },
-        { id: 'seed-task-plan', milestone: 'seed-plan', name: 'Plan the next session', description: 'Choose one small step to work on next.', dueDate: '2026-12-05', status: 'doing', scope: 'committed' },
-        { id: 'seed-task-notes', milestone: 'seed-plan', name: 'Write a progress note', description: 'Record what is done, what is blocked, and what comes next.', dueDate: null, status: 'todo', scope: 'committed' },
-        { id: 'seed-task-review', milestone: 'seed-review', name: 'Review completed work', description: 'Check the outcome before approving the project.', dueDate: '2026-12-14', status: 'todo', scope: 'committed' },
-        { id: 'seed-task-idea', milestone: null, name: 'Try a different canvas layout', description: 'An optional idea in the backlog, without a milestone.', dueDate: null, status: 'todo', scope: 'backlog' },
+        { id: 'seed-task-explore', milestone: 'seed-discover', name: 'Explore the project sidebar', description: 'Visit Overview, Planning, Progress Notes, and Directory.', dueDate: '2026-12-01', status: 'done' },
+        { id: 'seed-task-roadmap', milestone: 'seed-discover', name: 'Read the example milestones', description: 'Milestones describe outcomes; tasks describe the work.', dueDate: null, status: 'done' },
+        { id: 'seed-task-plan', milestone: 'seed-plan', name: 'Plan the next session', description: 'Choose one small step to work on next.', dueDate: '2026-12-05', status: 'doing' },
+        { id: 'seed-task-notes', milestone: 'seed-plan', name: 'Write a progress note', description: 'Record what is done, what is blocked, and what comes next.', dueDate: null, status: 'todo' },
+        { id: 'seed-task-review', milestone: 'seed-review', name: 'Review completed work', description: 'Check the outcome before approving the project.', dueDate: '2026-12-14', status: 'todo' },
+        { id: 'seed-task-idea', milestone: null, name: 'Try a different canvas layout', description: 'An optional idea in the backlog, without a milestone.', dueDate: null, status: 'backlog' },
       ]) {
         insertTask.run(task.id, completeProjectID, task.milestone, task.name, task.description,
-          task.dueDate, task.status, task.scope, timestamp, timestamp)
+          task.dueDate, task.status, timestamp, timestamp)
       }
 
       const insertNote = db.prepare(`

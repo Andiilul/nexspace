@@ -2,7 +2,8 @@ import { NavLink, Outlet, useLocation, useMatch } from "react-router";
 import ProjectSidebar from "../../features/projects/components/ProjectSidebar";
 import { useWorkspace } from "../../app/workspace";
 import TitleBar from "./TitleBar";
-import { Image, Text } from "@chakra-ui/react";
+import { Box, Drawer, Image, Portal, Text } from "@chakra-ui/react";
+import { useEffect, useState } from "react";
 import logo from "../../../../../images/logo/Logo Icon Only.svg";
 import { NSPButton } from "../ui/NSPButton";
 import { colors } from "../../../../shared/palette";
@@ -17,6 +18,14 @@ export default function AppLayout() {
 	const { profile, preferences } = useWorkspace();
 	const location = useLocation();
 	const projectMatch = useMatch("/projects/:projectId/*");
+	const [projectMenuOpen, setProjectMenuOpen] = useState(false);
+	useEffect(() => { setProjectMenuOpen(false); }, [location.pathname]);
+	useEffect(() => {
+		const desktop = window.matchMedia('(min-width: 761px)');
+		const closeOnDesktop = () => { if (desktop.matches) setProjectMenuOpen(false); };
+		desktop.addEventListener('change', closeOnDesktop);
+		return () => desktop.removeEventListener('change', closeOnDesktop);
+	}, []);
 	const current =
 		links.find(
 			(link) =>
@@ -26,7 +35,7 @@ export default function AppLayout() {
 	return (
 		<div>
 			<TitleBar />
-			<div className={`app-shell ${preferences.compact ? "compact" : ""}`}>
+			<div className={`app-shell ${projectMatch ? "project-workspace" : ""} ${preferences.compact ? "compact" : ""}`}>
 				<aside className="sidebar">
 					<NavLink to="/" className="brand" aria-label="Nexspace home">
 						<Image
@@ -90,6 +99,33 @@ export default function AppLayout() {
 				</aside>
 				<div className="main-shell">
 					<header className="topbar">
+						{projectMatch && <>
+							<NSPButton className="project-menu-button" variant="ghost" size="sm"
+								aria-label="Open project navigation" aria-haspopup="dialog"
+								aria-expanded={projectMenuOpen} onClick={() => setProjectMenuOpen(true)}>
+								☰ <span>Project</span>
+							</NSPButton>
+							<Drawer.Root open={projectMenuOpen} onOpenChange={({ open }) => setProjectMenuOpen(open)} placement="start" size="xs">
+								<Portal>
+									<Drawer.Backdrop />
+									<Drawer.Positioner top="24px" height="calc(100dvh - 24px)">
+										<Drawer.Content bg={colors.sidebar} color={colors.text}>
+											<Drawer.Header justifyContent="space-between" gap="3">
+												<Drawer.Title>Project navigation</Drawer.Title>
+												<Drawer.CloseTrigger asChild><NSPButton variant="ghost" size="sm" aria-label="Close project navigation">×</NSPButton></Drawer.CloseTrigger>
+											</Drawer.Header>
+											<Drawer.Body>
+												<Box onClick={(event) => {
+													if ((event.target as HTMLElement).closest('a')) setProjectMenuOpen(false);
+												}}>
+													<ProjectSidebar projectId={projectMatch.params.projectId!} />
+												</Box>
+											</Drawer.Body>
+										</Drawer.Content>
+									</Drawer.Positioner>
+								</Portal>
+							</Drawer.Root>
+						</>}
 						<span>
 							Workspace <span className="breadcrumb-slash">/</span>{" "}
 							<strong>{current}</strong>

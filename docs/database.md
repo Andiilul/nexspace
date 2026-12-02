@@ -2,14 +2,15 @@
 
 Fondasi SQLite menggunakan `node:sqlite` bawaan runtime Electron, tanpa server
 database atau dependency native tambahan. Database hanya diakses dari main process.
-Service, repository, dan IPC data belum dibuat.
+Service project dan canvas memakai Kysely sebagai query builder bertipe. UI
+mengakses service melalui IPC dan preload, bukan langsung membuka koneksi database.
 
 ## Lokasi dan lifecycle
 
 - File: `app.getPath('userData')/database/nexspace.sqlite`.
 - Dibuka setelah Electron siap, sebelum jendela utama dibuat.
 - Foreign key aktif, journal menggunakan WAL, dan busy timeout 5 detik.
-- Koneksi ditutup saat aplikasi keluar.
+- Saat aplikasi keluar, antrean query ditunggu, Kysely dihentikan, lalu koneksi native ditutup.
 - Jangan menyalin file database yang sedang aktif sebagai mekanisme backup;
   rancangan backup perlu memperhitungkan WAL.
 
@@ -19,14 +20,43 @@ Service, repository, dan IPC data belum dibuat.
 src/main/db/
 ├── index.ts                     # koneksi dan lifecycle
 ├── migrate.ts                   # migration dalam transaksi
+├── query.ts                     # Kysely + adapter node:sqlite
+├── schema.ts                    # tipe tabel untuk query builder
 └── migrations/
-    └── 001-initial.sql          # tabel, index, constraint, dan trigger
+    ├── 001-initial.sql          # schema awal
+    ├── 002-task-status.sql      # Backlog sebagai status, hapus scope
+    └── 003-milestone-order.sql  # urutan milestone per project
 ```
 
 Migration SQL dibundel ke main process. Versi disimpan melalui `PRAGMA user_version`.
 Tambahkan migration berversi berikutnya untuk perubahan schema; jangan mengubah
 migration yang sudah digunakan pada database pengguna. Kegagalan migration
 di-rollback dan database versi lebih baru ditolak.
+
+## Query dengan Kysely
+
+`getQueryDatabase()` menyediakan instance `Kysely<DatabaseSchema>` pada main
+process. Adapter kecil pada `query.ts` menjembatani `SqliteDialect` dengan
+`node:sqlite` yang sudah ada, sehingga tidak membutuhkan `better-sqlite3` atau
+database baru. Semua service bersifat async; tunggu hasilnya dengan `await`.
+
+```ts
+const project = await getQueryDatabase()
+  .selectFrom('Project')
+  .selectAll()
+  .where('projectID', '=', projectID)
+  .executeTakeFirst()
+```
+
+Insert/update, upsert, transaksi project/canvas, dan status task memakai builder.
+Migration, PRAGMA, dan seeder tetap memakai SQL/native connection untuk inisialisasi.
+Jangan mengakses koneksi native secara bersamaan dengan transaksi Kysely; gunakan
+service saat aplikasi sudah berjalan. Tipe pada `schema.ts` harus disesuaikan jika
+migration berikutnya mengubah tabel.
+
+`npm run test:projects` juga menguji adapter (parameter, transaksi, rollback,
+query bersamaan, dan streaming); `npm run test:canvas` menguji upsert/RETURNING
+dan validasi canvas melalui Kysely.
 
 ## Aturan data
 
@@ -46,6 +76,9 @@ di-rollback dan database versi lebih baru ditolak.
 
 ## Kondisi integrasi
 
+CRUD Project, Milestone, dan Task sudah tersedia melalui service Kysely dan API
+preload. Lihat [contoh CRUD](crud.md) untuk pemakaian, aturan penghapusan, dan refresh context.
+
 Database dibuat dan dimigrasikan saat aplikasi dijalankan. UI project sudah membaca
 SQLite melalui service, IPC, dan preload. Daftar/detail project, statistik Overview,
 Roadmap, Kanban, serta Progress Notes membaca data asli. Pembuatan project dan
@@ -53,7 +86,7 @@ perubahan status project/task disimpan. Profile dan Settings tetap memakai local
 Data project localStorage lama belum dimigrasikan dan tidak dihapus.
 
 Main memvalidasi input IPC. Notes merender JSON sebagai elemen React, tanpa HTML
-mentah. Canvas menampilkan jumlah data tersimpan; editornya belum tersedia.
+mentah. Canvas memiliki editor dasar dan penyimpanan manual; lihat [Canvas dasar](canvas.md).
 
 ## Seeder development
 
@@ -78,6 +111,23 @@ Gunakan `npm run test:projects` untuk memeriksa filter, detail, pemisahan projec
 pembuatan project, dan penyimpanan status task serta metadata project.
 
 ## Pemeriksaan
+
+### Perubahan schema: status task dan urutan milestone
+
+- Migration 002 mengganti status task menjadi `backlog`, `todo`, `doing`, `done`
+  dan menghapus field `scope`. Migration 001 dipertahankan sebagai riwayat.
+- Data lama `scope=backlog` dan `status=todo` menjadi `status=backlog`.
+  Semua Doing dan Done tetap dipertahankan, terlepas dari scope lama.
+- Progress project dan milestone menghitung Done / (Todo + Doing + Done).
+  Task Backlog tetap dapat memiliki milestone dan terlihat di Kanban/Roadmap,
+  tetapi belum masuk perhitungan progress.
+- Migration 003 menambahkan `ProjectMilestone.order`: integer non-negatif,
+  dimulai dari 0 per project. Data lama diurutkan menurut createdAt dan milestoneID.
+- Service membaca milestone berdasarkan order, lalu createdAt dan milestoneID
+  sebagai penentu jika order sama. UI pengubahan urutan belum dibuat.
+- Migration berjalan otomatis ketika aplikasi dibuka. Tidak perlu reset/seeding ulang.
+- `npm run test:migrations` memeriksa pemetaan data lama, pelestarian relasi,
+  urutan per project, pengulangan migration, trigger, cascade, dan guard versi.
 
 Jalankan `npm run test:db` untuk menguji schema pada database in-memory: foreign key,
 milestone optional, penolakan milestone lintas project, constraint status/JSON,

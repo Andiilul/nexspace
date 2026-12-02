@@ -20,6 +20,7 @@ interface Project {
 }
 
 interface ProjectMilestone {
+  order: number;
 	milestoneID: string;
 	projectID: string;
 	name: string;
@@ -36,7 +37,7 @@ interface ProjectTask {
 	name: string;
 	description: string;
 	dueDate: Date | null;
-	status: "todo" | "doing" | "done";
+	status: "backlog" | "todo" | "doing" | "done";
 	createdAt: Date;
 	updatedAt: Date;
 }

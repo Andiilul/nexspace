@@ -1,7 +1,38 @@
 import { contextBridge, ipcRenderer } from "electron";
 import type { ProjectsApi } from '../shared/types/project';
+import type { ZoomApi } from '../shared/zoom';
+
+const zoom: ZoomApi = {
+	get: () => ipcRenderer.invoke('window:zoom-get'),
+	set: (level) => ipcRenderer.invoke('window:zoom-set', level),
+	step: (direction) => ipcRenderer.invoke('window:zoom-step', direction),
+	onChange: (callback) => {
+		const listener = (_event: Electron.IpcRendererEvent, level: number) => callback(level);
+		ipcRenderer.on('window:zoom-changed', listener);
+		return () => ipcRenderer.removeListener('window:zoom-changed', listener);
+	},
+};
 
 const projects: ProjectsApi = {
+	get: (projectID) => ipcRenderer.invoke('projects:get', projectID),
+	create: (input) => ipcRenderer.invoke('projects:create', input),
+	update: (projectID, patch) => ipcRenderer.invoke('projects:update', projectID, patch),
+	delete: (projectID) => ipcRenderer.invoke('projects:delete', projectID),
+	milestones: {
+		list: (projectID) => ipcRenderer.invoke('milestones:list', projectID),
+		get: (projectID, milestoneID) => ipcRenderer.invoke('milestones:get', projectID, milestoneID),
+		create: (input) => ipcRenderer.invoke('milestones:create', input),
+		update: (projectID, milestoneID, patch) => ipcRenderer.invoke('milestones:update', projectID, milestoneID, patch),
+		delete: (projectID, milestoneID) => ipcRenderer.invoke('milestones:delete', projectID, milestoneID),
+	},
+	tasks: {
+		list: (projectID, params) => ipcRenderer.invoke('tasks:list', projectID, params),
+		get: (projectID, taskID) => ipcRenderer.invoke('tasks:get', projectID, taskID),
+		create: (input) => ipcRenderer.invoke('tasks:create', input),
+		update: (projectID, taskID, patch) => ipcRenderer.invoke('tasks:update', projectID, taskID, patch),
+		delete: (projectID, taskID) => ipcRenderer.invoke('tasks:delete', projectID, taskID),
+	},
+	saveCanvas: (input) => ipcRenderer.invoke('projects:canvas-save', input),
 	list: (params) => ipcRenderer.invoke('projects:list', params),
 	details: (projectID) => ipcRenderer.invoke('projects:details', projectID),
 	save: (items) => ipcRenderer.invoke('projects:save', items),
@@ -11,6 +42,7 @@ const projects: ProjectsApi = {
 contextBridge.exposeInMainWorld("nexspace", {
 	platform: process.platform,
 	projects,
+	zoom,
 	versions: {
 		electron: process.versions.electron,
 		chrome: process.versions.chrome,

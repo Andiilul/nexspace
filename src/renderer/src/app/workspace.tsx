@@ -1,4 +1,11 @@
-import { createContext, useContext, useState, useEffect, useCallback, type ReactNode } from "react";
+import {
+	createContext,
+	useContext,
+	useState,
+	useEffect,
+	useCallback,
+	type ReactNode,
+} from "react";
 import type { PaletteId } from "../../../shared/palette";
 
 export type Project = {
@@ -10,13 +17,29 @@ export type Project = {
 	color: string;
 };
 type Profile = { name: string; role: string; email: string; bio: string };
-type Preferences = { compact: boolean; notifications: boolean; palette?: PaletteId };
+type Preferences = {
+	compact: boolean;
+	notifications: boolean;
+	palette?: PaletteId;
+};
 const statusLabels = {
-  planning: 'Planning', in_progress: 'In progress', completed: 'Completed', approved: 'Approved', archived: 'Archived',
+	planning: "Planning",
+	in_progress: "In progress",
+	completed: "Completed",
+	approved: "Approved",
+	archived: "Archived",
 } as const;
-function toDisplayProject(project: import('../../../shared/types/project').Project): Project {
-  return { id: project.projectID, name: project.name, description: project.description,
-    status: statusLabels[project.status], category: 'Local project', color: 'lime' };
+function toDisplayProject(
+	project: import("../../../shared/types/project").Project,
+): Project {
+	return {
+		id: project.projectID,
+		name: project.name,
+		description: project.description,
+		status: statusLabels[project.status],
+		category: "Local project",
+		color: "lime",
+	};
 }
 function useStored<T>(key: string, fallback: T) {
 	const [value, setValue] = useState<T>(() => {
@@ -35,37 +58,56 @@ function useStored<T>(key: string, fallback: T) {
 }
 function useWorkspaceState() {
 	const [projects, updateProjects] = useState<Project[]>([]);
-  const [projectsLoading, setProjectsLoading] = useState(true);
-  const [projectsError, setProjectsError] = useState('');
-  const refreshProjects = useCallback(async () => {
-    setProjectsLoading(true);
-    setProjectsError('');
-    try {
-      const rows = await window.nexspace.projects.list();
-      updateProjects(rows.map(toDisplayProject));
-    } catch (error) {
-      setProjectsError(error instanceof Error ? error.message : 'Gagal membaca project.');
-    } finally { setProjectsLoading(false); }
-  }, []);
-  useEffect(() => { void refreshProjects(); }, [refreshProjects]);
-  async function setProjects(next: Project[]) {
-    const changed = next.filter((item) => {
-      const old = projects.find((project) => project.id === item.id);
-      return !old || old.name !== item.name || old.description !== item.description || old.status !== item.status;
-    });
-    try {
-      const rows = await window.nexspace.projects.save(changed.map((item) => ({
-        projectID: item.id, name: item.name, description: item.description,
-        status: (Object.keys(statusLabels) as Array<keyof typeof statusLabels>).find((key) => statusLabels[key] === item.status)!,
-      })));
-      updateProjects(rows.map(toDisplayProject));
-      setProjectsError('');
-      return true;
-    } catch (error) {
-      setProjectsError(error instanceof Error ? error.message : 'Gagal menyimpan project.');
-      return false;
-    }
-  }
+	const [projectsLoading, setProjectsLoading] = useState(true);
+	const [projectsError, setProjectsError] = useState("");
+	const refreshProjects = useCallback(async () => {
+		setProjectsLoading(true);
+		setProjectsError("");
+		try {
+			const rows = await window.nexspace.projects.list();
+			updateProjects(rows.map(toDisplayProject));
+		} catch (error) {
+			setProjectsError(
+				error instanceof Error ? error.message : "Gagal membaca project.",
+			);
+		} finally {
+			setProjectsLoading(false);
+		}
+	}, []);
+	useEffect(() => {
+		void refreshProjects();
+	}, [refreshProjects]);
+	async function setProjects(next: Project[]) {
+		const changed = next.filter((item) => {
+			const old = projects.find((project) => project.id === item.id);
+			return (
+				!old ||
+				old.name !== item.name ||
+				old.description !== item.description ||
+				old.status !== item.status
+			);
+		});
+		try {
+			const rows = await window.nexspace.projects.save(
+				changed.map((item) => ({
+					projectID: item.id,
+					name: item.name,
+					description: item.description,
+					status: (
+						Object.keys(statusLabels) as Array<keyof typeof statusLabels>
+					).find((key) => statusLabels[key] === item.status)!,
+				})),
+			);
+			updateProjects(rows.map(toDisplayProject));
+			setProjectsError("");
+			return true;
+		} catch (error) {
+			setProjectsError(
+				error instanceof Error ? error.message : "Gagal menyimpan project.",
+			);
+			return false;
+		}
+	}
 	const [profile, setProfile] = useStored<Profile>("nexspace.mock.profile", {
 		name: "Andi",
 		role: "Designer & developer",
@@ -74,11 +116,13 @@ function useWorkspaceState() {
 	});
 	const [preferences, setPreferences] = useStored<Preferences>(
 		"nexspace.mock.preferences",
-		{ compact: false, notifications: true, palette: 'midnight' },
+		{ compact: false, notifications: true, palette: "midnight" },
 	);
 	return {
 		projects,
-        projectsLoading, projectsError, refreshProjects,
+		projectsLoading,
+		projectsError,
+		refreshProjects,
 		setProjects,
 		profile,
 		setProfile,
@@ -93,9 +137,22 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
 	const state = useWorkspaceState();
 	return (
 		<Context.Provider value={state}>
-        {state.projectsLoading ? <p role="status">Loading projects…</p> : state.projectsError ?
-          <><div role="alert">{state.projectsError} <button onClick={() => void state.refreshProjects()}>Try again</button></div>{children}</> : children}
-      </Context.Provider>
+			{state.projectsLoading ? (
+				<p role="status">Loading projects…</p>
+			) : state.projectsError ? (
+				<>
+					<div role="alert">
+						{state.projectsError}{" "}
+						<button onClick={() => void state.refreshProjects()}>
+							Try again
+						</button>
+					</div>
+					{children}
+				</>
+			) : (
+				children
+			)}
+		</Context.Provider>
 	);
 }
 export function useWorkspace() {

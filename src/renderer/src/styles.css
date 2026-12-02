@@ -1075,3 +1075,31 @@ select {
 		height: 80px;
 	}
 }
+
+/* Project navigation needs readable labels instead of the global icon rail. */
+.project-workspace .project-menu-button {
+  display: none;
+}
+.project-workspace > .sidebar {
+  overflow-y: auto;
+  overflow-x: hidden;
+}
+.project-workspace .topbar {
+  gap: 12px;
+}
+@media (max-width: 760px) {
+  .project-workspace > .sidebar {
+    display: none;
+  }
+  .project-workspace > .main-shell {
+    margin-left: 0;
+    width: 100%;
+  }
+  .project-workspace .project-menu-button {
+    display: inline-flex;
+    flex-shrink: 0;
+  }
+  .project-workspace .preview-label {
+    display: none;
+  }
+}

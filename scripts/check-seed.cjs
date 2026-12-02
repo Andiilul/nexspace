@@ -3,6 +3,7 @@ const fs = require('node:fs')
 const path = require('node:path')
 const Module = require('node:module')
 const { DatabaseSync } = require('node:sqlite')
+const { migrateDatabase } = require('./database-test-helpers.cjs')
 
 // Compile the actual seed function, then exercise it against the real schema.
 const filename = path.join(__dirname, '../src/main/db/seed.ts')
@@ -18,7 +19,7 @@ const { seedDatabase } = seedModule.exports
 const db = new DatabaseSync(':memory:')
 try {
   db.exec('PRAGMA foreign_keys = ON')
-  db.exec(fs.readFileSync(path.join(__dirname, '../src/main/db/migrations/001-initial.sql'), 'utf8'))
+  migrateDatabase(db)
   assert.equal(seedDatabase(db).createdProjects, 4)
   const expected = { Project: 4, ProjectMilestone: 3, ProjectTask: 6, ProjectNotes: 2, ProjectCanvas: 1 }
   for (const [table, count] of Object.entries(expected)) {
@@ -28,6 +29,7 @@ try {
     }
   }
   assert.equal(db.prepare("SELECT name FROM Project WHERE projectID='seed-get-started'").get().name, 'Get Started')
+  assert.equal(db.prepare("SELECT status FROM ProjectTask WHERE taskID='seed-task-idea'").get().status, 'backlog')
   const canvas = db.prepare('SELECT * FROM ProjectCanvas').get()
   const nodes = JSON.parse(canvas.nodes)
   const edges = JSON.parse(canvas.edges)

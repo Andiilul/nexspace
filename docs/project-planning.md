@@ -15,7 +15,7 @@ scope sekarang. Detail batas penyimpanan dan jaringan ada di dokumen produk.
 
 Scope MVP, use case, Canvas, dan roadmap pengembangan dirangkum dalam
 [Dokumen Pengembangan Produk](product-development.md). Perhitungan todo di bawah
-mengacu pada task yang sudah masuk scope (Committed), bukan Backlog atau checklist catatan.
+mengacu pada task berstatus Todo, Doing, atau Done, bukan Backlog atau checklist catatan.
 
 ## Planning dan progress
 

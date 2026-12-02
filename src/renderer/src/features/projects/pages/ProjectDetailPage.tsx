@@ -33,7 +33,6 @@ function ProjectDetailContent({ projectID }: { projectID: string }) {
 
   return (
     <Box>
-      <Heading mb="6">{details.project.name}</Heading>
       <Outlet context={{ details, refresh } satisfies ProjectContext} />
     </Box>
   )

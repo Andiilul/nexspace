@@ -5,6 +5,7 @@ import appIcon from "../../build/icon.ico?asset";
 import { initializeDatabase, closeDatabase } from "./db";
 import { seedDatabase } from "./db/seed";
 import { registerProjectsIpc } from "./ipc/projects.ipc";
+import { registerZoomIpc, bindWindowZoom } from "./ipc/zoom.ipc";
 
 ipcMain.handle("window:is-fullscreen", (event) => {
 	return BrowserWindow.fromWebContents(event.sender)?.isFullScreen() ?? false;
@@ -29,6 +30,7 @@ function createWindow(): void {
 			sandbox: true,
 		},
 	});
+	bindWindowZoom(window);
 	ipcMain.on("window:minimize", (event) => {
 		BrowserWindow.fromWebContents(event.sender)?.minimize();
 	});
@@ -101,6 +103,7 @@ function createWindow(): void {
 app.whenReady().then(() => {
 	const database = initializeDatabase();
 	registerProjectsIpc();
+	registerZoomIpc();
 	if (!app.isPackaged && process.env.NEXSPACE_SEED === "1") {
 		console.log("[database:seed]", seedDatabase(database));
 	}
@@ -110,7 +113,21 @@ app.whenReady().then(() => {
 	});
 });
 
-app.on("will-quit", closeDatabase);
+let databaseClosed = false;
+let databaseClosing = false;
+app.on("before-quit", (event) => {
+	if (databaseClosed) return;
+	event.preventDefault();
+	if (databaseClosing) return;
+	databaseClosing = true;
+	void closeDatabase().then(() => {
+		databaseClosed = true;
+		app.quit();
+	}).catch((error) => {
+		console.error("[database:close]", error);
+		app.exit(1);
+	});
+});
 
 app.on("window-all-closed", () => {
 	if (process.platform !== "darwin") app.quit();

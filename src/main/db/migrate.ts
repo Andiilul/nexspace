@@ -1,7 +1,13 @@
 import type { DatabaseSync } from 'node:sqlite'
 import initialSchema from './migrations/001-initial.sql?raw'
+import taskStatusSchema from './migrations/002-task-status.sql?raw'
+import milestoneOrderSchema from './migrations/003-milestone-order.sql?raw'
 
-const migrations = [{ version: 1, sql: initialSchema }]
+const migrations = [
+  { version: 1, sql: initialSchema },
+  { version: 2, sql: taskStatusSchema },
+  { version: 3, sql: milestoneOrderSchema },
+]
 
 export function migrateDatabase(db: DatabaseSync): void {
   db.exec('BEGIN IMMEDIATE')
