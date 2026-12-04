@@ -153,7 +153,7 @@ export default function AppLayout() {
 					<footer className="footer">
 						<Text fontSize={"x-small"}>NEXSPACE / YOUR SPACE TO CREATE</Text>
 						<Text fontSize={"x-small"}>
-							Desktop · v1.0.0 by{" "}
+							Desktop · v0.1.0 by{" "}
 							<NSPButton
 								height={"auto"}
 								variant={"ghost"}

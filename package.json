@@ -1,6 +1,6 @@
 {
   "name": "nexspace",
-  "version": "1.0.0",
+  "version": "0.1.0",
   "description": "Nexspace desktop workspace",
   "main": "./out/main/index.js",
   "scripts": {
@@ -17,7 +17,7 @@
     "test:canvas": "node scripts/check-canvas.cjs",
     "build": "npm run typecheck && electron-vite build",
     "start": "electron-vite preview",
-    "dist": "npm run build && electron-builder --win",
+    "dist": "npm run build && node build/installer.cjs",
     "postinstall": "node node_modules/electron/install.js"
   },
   "keywords": [],

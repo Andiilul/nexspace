@@ -1,0 +1,163 @@
+<Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Nexspace Setup" Width="760" Height="510"
+        WindowStartupLocation="CenterScreen" WindowStyle="None" ResizeMode="NoResize"
+        AllowsTransparency="True" Background="Transparent" FontFamily="Segoe UI"
+        Foreground="#E9EBEF" UseLayoutRounding="True" SnapsToDevicePixels="True">
+  <Window.Resources>
+    <Style TargetType="Button">
+      <Setter Property="Background" Value="#15191F"/>
+      <Setter Property="Foreground" Value="#E9EBEF"/>
+      <Setter Property="Padding" Value="18,10"/>
+      <Setter Property="Cursor" Value="Hand"/>
+      <Setter Property="BorderThickness" Value="0"/>
+      <Setter Property="FontSize" Value="13"/>
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="Button">
+            <Border x:Name="ButtonSurface" Background="{TemplateBinding Background}" CornerRadius="9" Padding="{TemplateBinding Padding}">
+              <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+            </Border>
+            <ControlTemplate.Triggers>
+              <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="ButtonSurface" Property="Opacity" Value="0.8"/></Trigger>
+              <Trigger Property="IsPressed" Value="True"><Setter TargetName="ButtonSurface" Property="Opacity" Value="0.6"/></Trigger>
+              <Trigger Property="IsEnabled" Value="False"><Setter TargetName="ButtonSurface" Property="Opacity" Value="0.35"/></Trigger>
+              <Trigger Property="IsKeyboardFocused" Value="True">
+                <Setter TargetName="ButtonSurface" Property="BorderBrush" Value="#D4F7A5"/>
+                <Setter TargetName="ButtonSurface" Property="BorderThickness" Value="1"/>
+              </Trigger>
+            </ControlTemplate.Triggers>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+    <Style TargetType="TextBox">
+      <Setter Property="Background" Value="#0C0E12"/>
+      <Setter Property="Foreground" Value="#E9EBEF"/>
+      <Setter Property="CaretBrush" Value="#C0ED82"/>
+      <Setter Property="SelectionBrush" Value="#71865A"/>
+      <Setter Property="Padding" Value="10"/>
+      <Setter Property="FontSize" Value="12"/>
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="TextBox">
+            <Border Background="{TemplateBinding Background}" BorderBrush="#2B3038" BorderThickness="1" CornerRadius="8">
+              <ScrollViewer x:Name="PART_ContentHost" Margin="{TemplateBinding Padding}"/>
+            </Border>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+    <Style TargetType="RadioButton">
+      <Setter Property="Foreground" Value="#E9EBEF"/>
+      <Setter Property="Cursor" Value="Hand"/>
+      <Setter Property="Margin" Value="0,0,0,10"/>
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="RadioButton">
+            <Border x:Name="OptionSurface" Background="#13161B" BorderBrush="#252D20" BorderThickness="1" CornerRadius="9" Padding="12">
+              <DockPanel>
+                <Border Width="16" Height="16" Margin="0,0,10,0" BorderThickness="1" BorderBrush="#8691A0" CornerRadius="8">
+                  <Ellipse x:Name="Dot" Fill="#C0ED82" Margin="3" Visibility="Hidden"/>
+                </Border>
+                <ContentPresenter VerticalAlignment="Center"/>
+              </DockPanel>
+            </Border>
+            <ControlTemplate.Triggers>
+              <Trigger Property="IsChecked" Value="True">
+                <Setter TargetName="Dot" Property="Visibility" Value="Visible"/>
+                <Setter TargetName="OptionSurface" Property="BorderBrush" Value="#C0ED82"/>
+              </Trigger>
+              <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="OptionSurface" Property="Background" Value="#1B1E24"/></Trigger>
+              <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="OptionSurface" Property="BorderBrush" Value="#D4F7A5"/></Trigger>
+            </ControlTemplate.Triggers>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+  </Window.Resources>
+  <Border Background="#0C0E12" BorderBrush="#2B3038" BorderThickness="1" CornerRadius="16">
+    <Grid>
+      <Grid.ColumnDefinitions><ColumnDefinition Width="205"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+      <Border Grid.Column="0" Background="#101216" CornerRadius="16,0,0,16" Padding="24,34">
+        <Grid>
+          <StackPanel>
+            <Image x:Name="InstallerLogo" Width="80" Height="80" HorizontalAlignment="Left" Stretch="Uniform"/>
+            <TextBlock Text="Nexspace" FontSize="25" FontWeight="SemiBold" Margin="0,24,0,8"/>
+            <TextBlock x:Name="VersionText" Foreground="#C0ED82" FontSize="12"/>
+            <TextBlock Text="Your projects.&#10;One workspace." Foreground="#BDC5D0" FontSize="14" LineHeight="23" Margin="0,24,0,0"/>
+          </StackPanel>
+          <StackPanel VerticalAlignment="Bottom">
+            <TextBlock Text="Created by Andiilul" FontSize="12" Foreground="#BDC5D0"/>
+            <TextBlock Text="2026" FontSize="12" Foreground="#BDC5D0" Margin="0,3,0,10"/>
+            <Button x:Name="GitHubButton" Content="GitHub @Andiilul" Padding="0" Background="Transparent" Foreground="#C0ED82" HorizontalAlignment="Left"/>
+          </StackPanel>
+        </Grid>
+      </Border>
+      <Grid Grid.Column="1">
+        <Grid.RowDefinitions><RowDefinition Height="54"/><RowDefinition Height="*"/><RowDefinition Height="74"/></Grid.RowDefinitions>
+        <Grid x:Name="DragHeader" Background="Transparent">
+          <TextBlock Text="SETUP" Foreground="#8691A0" FontSize="11" VerticalAlignment="Center" Margin="30,0"/>
+          <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,14,0">
+            <Button x:Name="MinimizeButton" Width="32" Height="28" Padding="0" Background="Transparent" Margin="0,0,4,0" AutomationProperties.Name="Minimize">
+              <Path Data="M 0,0 L 11,0" Stroke="#BDC5D0" StrokeThickness="1.5"/>
+            </Button>
+            <Button x:Name="CloseButton" Width="32" Height="28" Padding="0" Background="Transparent" AutomationProperties.Name="Close">
+              <Path Data="M 0,0 L 10,10 M 10,0 L 0,10" Stroke="#BDC5D0" StrokeThickness="1.5"/>
+            </Button>
+          </StackPanel>
+        </Grid>
+        <Grid Grid.Row="1" Margin="30,14,30,0">
+          <StackPanel x:Name="WelcomePage">
+            <TextBlock Text="Make room for&#10;your next project." FontSize="28" FontWeight="SemiBold" LineHeight="36"/>
+            <TextBlock Text="Bring your local projects, plans, and progress together in one offline workspace." TextWrapping="Wrap" Foreground="#BDC5D0" FontSize="14" LineHeight="23" Margin="0,20,0,0"/>
+            <TextBlock Text="Choose where to install Nexspace, then you are ready to go." TextWrapping="Wrap" Foreground="#BDC5D0" FontSize="13" LineHeight="22" Margin="0,12,0,0"/>
+          </StackPanel>
+          <StackPanel x:Name="OptionsPage" Visibility="Collapsed">
+            <TextBlock Text="Installation" FontSize="26" FontWeight="SemiBold" Margin="0,0,0,16"/>
+            <RadioButton x:Name="CurrentUserOption" Content="Only for me" GroupName="InstallScope" IsChecked="True"/>
+            <RadioButton x:Name="AllUsersOption" Content="Everyone on this computer" GroupName="InstallScope"/>
+            <TextBlock Text="Installation folder" Foreground="#BDC5D0" Margin="0,8,0,8"/>
+            <TextBox x:Name="InstallPath" AutomationProperties.Name="Installation folder"/>
+            <TextBlock x:Name="InstallHint" Foreground="#BDC5D0" FontSize="12" TextWrapping="Wrap" Margin="0,10,0,0"/>
+            <TextBlock x:Name="ErrorText" Foreground="#E6CF88" FontSize="12" TextWrapping="Wrap" Margin="0,8,0,0"/>
+          </StackPanel>
+          <StackPanel x:Name="InstallingPage" Visibility="Collapsed">
+            <TextBlock Text="Installing Nexspace" FontSize="26" FontWeight="SemiBold"/>
+            <TextBlock Text="Your local workspace is almost ready." Foreground="#BDC5D0" Margin="0,14,0,0"/>
+            <Border Background="#252D20" Height="6" CornerRadius="3" Margin="0,36,0,0" ClipToBounds="True">
+              <Border Background="#C0ED82" Width="110" CornerRadius="3" HorizontalAlignment="Left">
+                <Border.RenderTransform><TranslateTransform x:Name="ProgressMotion"/></Border.RenderTransform>
+              </Border>
+            </Border>
+            <TextBlock Text="Please keep this window open." Foreground="#BDC5D0" FontSize="12" Margin="0,20,0,0"/>
+          </StackPanel>
+          <StackPanel x:Name="FinishPage" Visibility="Collapsed">
+            <TextBlock Text="Your next chapter&#10;starts here." FontSize="28" FontWeight="SemiBold" LineHeight="36"/>
+            <TextBlock Text="Nexspace has been installed successfully." Foreground="#BDC5D0" TextWrapping="Wrap" Margin="0,20,0,0"/>
+            <TextBlock Text="Connect a project folder and pick up where you left off." Foreground="#BDC5D0" TextWrapping="Wrap" Margin="0,12,0,0"/>
+          </StackPanel>
+        </Grid>
+        <Grid Grid.Row="2" Margin="30,0">
+          <Button x:Name="BackButton" Content="Back" HorizontalAlignment="Left" VerticalAlignment="Center" Visibility="Collapsed"/>
+          <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+            <Button x:Name="CancelButton" Content="Cancel" Background="Transparent" Margin="0,0,10,0"/>
+            <Button x:Name="NextButton" Content="Get started" Background="#C0ED82" Foreground="#182112" FontWeight="SemiBold" MinWidth="108"/>
+          </StackPanel>
+        </Grid>
+      </Grid>
+      <Border x:Name="CancelDialog" Grid.ColumnSpan="2" Background="#BB0C0E12" CornerRadius="16" Visibility="Collapsed">
+        <Border Background="#13161B" BorderBrush="#2B3038" BorderThickness="1" CornerRadius="14" Width="350" Padding="24" HorizontalAlignment="Center" VerticalAlignment="Center">
+          <StackPanel>
+            <TextBlock Text="Close Nexspace Setup?" FontSize="21" FontWeight="SemiBold" Margin="0,0,0,12"/>
+            <TextBlock Text="You can run the installer again whenever you are ready." TextWrapping="Wrap" Foreground="#BDC5D0" LineHeight="21"/>
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,24,0,0">
+              <Button x:Name="KeepSetupButton" Content="Keep setting up" Margin="0,0,10,0"/>
+              <Button x:Name="ExitSetupButton" Content="Close" Background="#C0ED82" Foreground="#182112"/>
+            </StackPanel>
+          </StackPanel>
+        </Border>
+      </Border>
+    </Grid>
+  </Border>
+</Window>
