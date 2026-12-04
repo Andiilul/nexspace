@@ -1,3 +1,6 @@
+// Draft schema reference only; keep these declarations out of the global scope.
+export {};
+
 interface Profile {
 	profileID: string;
 	name: string;
@@ -32,6 +35,7 @@ interface ProjectMilestone {
 }
 
 interface ProjectTask {
+	order: number;
 	taskID: string;
 	milestoneID: string | null;
 	name: string;

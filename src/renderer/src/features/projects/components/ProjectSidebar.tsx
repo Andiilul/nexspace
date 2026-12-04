@@ -1,70 +1,65 @@
-import { Box, Button, Flex, Stack } from "@chakra-ui/react";
+import { Box, Button, Flex, Icon, Stack, Text } from "@chakra-ui/react";
 import { Link, NavLink } from "react-router";
-import { useState } from "react";
+import { useId, useState } from "react";
+import type { IconType } from "react-icons";
+import { FiArrowLeft, FiCheckSquare, FiChevronDown, FiChevronLeft, FiChevronRight, FiColumns, FiEdit3, FiFolder, FiGrid, FiMap, FiPenTool } from "react-icons/fi";
 import { colors } from "../../../../../shared/palette";
 
-export default function ProjectSidebar({ projectId }: { projectId: string }) {
-	const [expanded, setExpanded] = useState(true);
-	const base = `/projects/${encodeURIComponent(projectId)}`;
+interface ProjectSidebarProps {
+  projectId: string;
+  collapsed?: boolean;
+  onToggleCollapsed?: () => void;
+}
 
-	function item(to: string, label: string, nested = false) {
-		return (
-			<Box
-				asChild
-				minWidth="0"
-				overflowWrap="anywhere"
-				px="4"
-				py="3"
-				pl={nested ? "9" : "4"}
-				borderRadius="lg"
-				color={colors.textMuted}
-				_currentPage={{ bg: colors.surfaceSelected, color: colors.accent }}
-				_hover={{ bg: colors.surfaceHover, color: colors.text }}
-			>
-				<NavLink to={to}>{label}</NavLink>
-			</Box>
-		);
-	}
+export default function ProjectSidebar({ projectId, collapsed = false, onToggleCollapsed }: ProjectSidebarProps) {
+  const [expanded, setExpanded] = useState(true);
+  const planningID = useId();
+  const base = `/projects/${encodeURIComponent(projectId)}`;
 
-	return (
-		<Stack mt={{ base: "4", md: "12" }} gap="3" minWidth="0" width="full">
-			<Box
-				asChild
-				display="block"
-				px="4"
-				py="2"
-				color={colors.textMuted}
-				_hover={{ color: colors.text }}
-			>
-				<Link to="/projects">← Back</Link>
-			</Box>
-			<Flex as="nav" aria-label="Project navigation" direction="column" gap="1">
-				{item(`${base}/overview`, "Overview")}
-				<Button
-					variant="ghost"
-					justifyContent="space-between"
-					px="4"
-					height="48px"
-					color={colors.textMuted}
-					aria-expanded={expanded}
-					aria-controls="project-planning-navigation"
-					onClick={() => setExpanded(!expanded)}
-				>
-					Planning <span aria-hidden="true">{expanded ? "▾" : "▸"}</span>
-				</Button>
-				<Flex
-					id="project-planning-navigation"
-					direction="column"
-					gap="1"
-					display={expanded ? "flex" : "none"}
-				>
-					{item(`${base}/planning/roadmap`, "Roadmap", true)}
-					{item(`${base}/planning/kanban`, "Kanban", true)}
-					{item(`${base}/planning/canvas`, "Canvas", true)}
-				</Flex>
-				{item(`${base}/progress-notes`, "Progress Notes")}
-				{item(`${base}/directory`, "Directory")}
-			</Flex>
-		</Stack>
-	);
+  function item(to: string, label: string, icon: IconType, nested = false) {
+    return <Box asChild display="flex" alignItems="center" gap="3" minWidth="0"
+      justifyContent={collapsed ? "center" : "flex-start"}
+      px={collapsed ? "0" : "4"} py="3" pl={collapsed ? "0" : nested ? "7" : "4"}
+      minHeight="44px" borderRadius="lg" color={colors.textMuted}
+      _currentPage={{ bg: colors.surfaceSelected, color: colors.accent }}
+      _hover={{ bg: colors.surfaceHover, color: colors.text }}>
+      <NavLink to={to} aria-label={label} title={collapsed ? label : undefined}>
+        <Icon as={icon} boxSize="5" flexShrink="0" aria-hidden="true" />
+        {!collapsed && <Text as="span" overflowWrap="anywhere">{label}</Text>}
+      </NavLink>
+    </Box>;
+  }
+
+  return <Stack mt={{ base: "4", md: "8" }} gap="3" minWidth="0" width="full">
+    {onToggleCollapsed && <Button variant="ghost" size="sm" alignSelf={collapsed ? "center" : "flex-end"}
+      aria-label={collapsed ? "Expand project sidebar" : "Minimize project sidebar"}
+      title={collapsed ? "Expand sidebar" : "Minimize sidebar"}
+      aria-expanded={!collapsed} onClick={onToggleCollapsed}>
+      <Icon as={collapsed ? FiChevronRight : FiChevronLeft} boxSize="5" />
+    </Button>}
+    <Box asChild display="flex" alignItems="center" gap="3" px={collapsed ? "0" : "4"} py="2"
+      justifyContent={collapsed ? "center" : "flex-start"}
+      color={colors.textMuted} _hover={{ color: colors.text }}>
+      <Link to="/projects" aria-label="Back to projects" title={collapsed ? "Back to projects" : undefined}>
+        <Icon as={FiArrowLeft} boxSize="5" aria-hidden="true" />
+        {!collapsed && <Text as="span">Back</Text>}
+      </Link>
+    </Box>
+    <Flex as="nav" aria-label="Project navigation" direction="column" gap="1">
+      {item(`${base}/overview`, "Overview", FiGrid)}
+      {item(`${base}/tasks`, "Tasks", FiCheckSquare)}
+      {!collapsed && <Button variant="ghost" justifyContent="space-between" px="4" height="48px"
+        color={colors.textMuted} aria-expanded={expanded} aria-controls={planningID}
+        onClick={() => setExpanded(!expanded)}>
+        <Flex as="span" align="center" gap="3"><Icon as={FiColumns} boxSize="5" />Planning</Flex>
+        <Icon as={expanded ? FiChevronDown : FiChevronRight} aria-hidden="true" />
+      </Button>}
+      <Flex id={planningID} direction="column" gap="1" display={collapsed || expanded ? "flex" : "none"}>
+        {item(`${base}/planning/roadmap`, "Roadmap", FiMap, true)}
+        {item(`${base}/planning/canvas`, "Canvas", FiPenTool, true)}
+      </Flex>
+      {item(`${base}/progress-notes`, "Progress Notes", FiEdit3)}
+      {item(`${base}/directory`, "Directory", FiFolder)}
+    </Flex>
+  </Stack>;
 }

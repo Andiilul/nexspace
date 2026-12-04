@@ -1,3 +1,4 @@
+import { NSPDropdown } from '../../../components/ui/NSPDropdown';
 import { useState } from "react";
 import { useNavigate, useSearchParams } from "react-router";
 import { Button, Dialog, Input, Portal } from "@chakra-ui/react";
@@ -169,7 +170,7 @@ export default function ProjectsPage() {
 										</Dialog.Description>
 										<label className="field-label">
 											Status
-											<select
+											<NSPDropdown rootProps={{ mt: "2" }}
 												value={selected.status}
 												onChange={(e) =>
 													setProjects(
@@ -187,7 +188,7 @@ export default function ProjectsPage() {
 												{["Planning", "In progress", "Completed", "Approved", "Archived"].map((s) => (
 													<option key={s}>{s}</option>
 												))}
-											</select>
+											</NSPDropdown>
 										</label>
 										<div className="form-actions">
 											<Button

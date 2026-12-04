@@ -19,6 +19,8 @@ export default function AppLayout() {
 	const location = useLocation();
 	const projectMatch = useMatch("/projects/:projectId/*");
 	const [projectMenuOpen, setProjectMenuOpen] = useState(false);
+  const [projectSidebarCollapsed, setProjectSidebarCollapsed] = useState(false);
+  const compactProjectSidebar = Boolean(projectMatch) && projectSidebarCollapsed;
 	useEffect(() => { setProjectMenuOpen(false); }, [location.pathname]);
 	useEffect(() => {
 		const desktop = window.matchMedia('(min-width: 761px)');
@@ -35,7 +37,16 @@ export default function AppLayout() {
 	return (
 		<div>
 			<TitleBar />
-			<div className={`app-shell ${projectMatch ? "project-workspace" : ""} ${preferences.compact ? "compact" : ""}`}>
+			<Box className={`app-shell ${projectMatch ? "project-workspace" : ""} ${preferences.compact ? "compact" : ""}`}
+          css={compactProjectSidebar ? {
+            "@media (min-width: 761px)": {
+              "& > .sidebar": { width: "80px", paddingInline: "10px" },
+              "& > .main-shell": { marginLeft: "80px" },
+              "& .brand": { padding: "0", justifyContent: "center", gap: "0" },
+              "& .brand-name, & .lime-dot, & .local-note, & .account > span:not(.avatar)": { display: "none" },
+              "& .account": { justifyContent: "center", paddingInline: "0" },
+            },
+          } : undefined}>
 				<aside className="sidebar">
 					<NavLink to="/" className="brand" aria-label="Nexspace home">
 						<Image
@@ -46,13 +57,15 @@ export default function AppLayout() {
 							objectFit="contain"
 							flexShrink="0"
 						/>{" "}
-						nexspace
+            <span className="brand-name">nexspace</span>
 						<span className="lime-dot">.</span>
 					</NavLink>
 					{projectMatch ? (
 						<ProjectSidebar
 							key={projectMatch.params.projectId}
 							projectId={projectMatch.params.projectId!}
+              collapsed={projectSidebarCollapsed}
+              onToggleCollapsed={() => setProjectSidebarCollapsed((value) => !value)}
 						/>
 					) : (
 						<>
@@ -156,7 +169,7 @@ export default function AppLayout() {
 						</Text>
 					</footer>
 				</div>
-			</div>
+			</Box>
 		</div>
 	);
 }

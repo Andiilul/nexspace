@@ -21,7 +21,13 @@ try {
   db.exec(`INSERT INTO ProjectCanvas(canvasID,projectID,name,nodes,createdAt,updatedAt)
     VALUES('c','p','Canvas','[{"type":"task","taskID":"backlog-done"}]','','')`)
   migrateDatabase(db)
-  assert.equal(db.prepare('PRAGMA user_version').get().user_version, 3)
+  assert.equal(db.prepare('PRAGMA user_version').get().user_version, 4)
+  assert.ok(db.prepare('PRAGMA table_info(ProjectTask)').all().some((column) => column.name === 'order'))
+  for (const status of ['backlog', 'todo', 'doing', 'done']) {
+    const rows = db.prepare('SELECT "order" FROM ProjectTask WHERE projectID=? AND status=? ORDER BY "order"').all('p', status)
+    assert.deepEqual(rows.map((row) => row.order), rows.map((_row, index) => index))
+  }
+  assert.throws(() => db.exec('UPDATE ProjectTask SET "order"=-1'))
   assert.equal(db.prepare('SELECT "order" FROM ProjectMilestone WHERE milestoneID=?').get('m').order, 0)
   assert.equal(db.prepare('SELECT "order" FROM ProjectMilestone WHERE milestoneID=?').get('m2').order, 1)
   assert.equal(db.prepare('SELECT "order" FROM ProjectMilestone WHERE milestoneID=?').get('other-m').order, 0)

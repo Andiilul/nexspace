@@ -1,4 +1,5 @@
 import { contextBridge, ipcRenderer } from "electron";
+import type { DirectoryApi } from "../shared/types/directory";
 import type { ProjectsApi } from '../shared/types/project';
 import type { ZoomApi } from '../shared/zoom';
 
@@ -13,7 +14,27 @@ const zoom: ZoomApi = {
 	},
 };
 
+const terminal: import('../shared/types/terminal').TerminalApi = {
+  start: (projectID, cols, rows, shell, tabID) => ipcRenderer.invoke('terminal:start', projectID, cols, rows, shell, tabID),
+  write: (id, data) => ipcRenderer.invoke('terminal:write', id, data),
+  resize: (id, cols, rows) => ipcRenderer.invoke('terminal:resize', id, cols, rows),
+  close: (id) => ipcRenderer.invoke('terminal:close', id),
+  onEvent: (callback) => {
+    const listener = (_event: Electron.IpcRendererEvent, event: import('../shared/types/terminal').TerminalEvent) => callback(event);
+    ipcRenderer.on('terminal:event', listener);
+    return () => ipcRenderer.removeListener('terminal:event', listener);
+  },
+};
+
+const directory: DirectoryApi = {
+  choose: (projectID) => ipcRenderer.invoke('directory:choose', projectID),
+  list: (projectID, path) => ipcRenderer.invoke('directory:list', projectID, path),
+  reveal: (projectID, path) => ipcRenderer.invoke('directory:reveal', projectID, path),
+  launch: (projectID, action) => ipcRenderer.invoke('directory:launch', projectID, action),
+};
+
 const projects: ProjectsApi = {
+  notes: { create: (input) => ipcRenderer.invoke('notes:create', input) },
 	get: (projectID) => ipcRenderer.invoke('projects:get', projectID),
 	create: (input) => ipcRenderer.invoke('projects:create', input),
 	update: (projectID, patch) => ipcRenderer.invoke('projects:update', projectID, patch),
@@ -26,6 +47,7 @@ const projects: ProjectsApi = {
 		delete: (projectID, milestoneID) => ipcRenderer.invoke('milestones:delete', projectID, milestoneID),
 	},
 	tasks: {
+		move: (projectID, taskID, input) => ipcRenderer.invoke('tasks:move', projectID, taskID, input),
 		list: (projectID, params) => ipcRenderer.invoke('tasks:list', projectID, params),
 		get: (projectID, taskID) => ipcRenderer.invoke('tasks:get', projectID, taskID),
 		create: (input) => ipcRenderer.invoke('tasks:create', input),
@@ -42,6 +64,18 @@ const projects: ProjectsApi = {
 contextBridge.exposeInMainWorld("nexspace", {
 	platform: process.platform,
 	projects,
+  directory,
+  terminal,
+  closeGuard: {
+    setActive: (active: boolean) => ipcRenderer.send('window:guard-active', active),
+    confirm: () => ipcRenderer.send('window:close-confirm'),
+    cancel: () => ipcRenderer.send('window:close-cancel'),
+    onRequest: (callback: () => void) => {
+      const listener = () => callback();
+      ipcRenderer.on('window:close-request', listener);
+      return () => ipcRenderer.removeListener('window:close-request', listener);
+    },
+  },
 	zoom,
 	versions: {
 		electron: process.versions.electron,

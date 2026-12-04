@@ -26,14 +26,16 @@ async function main() {
     const projects = loadTs('src/main/services/project.service.ts', { ...common, ...validation }, ['createProject', 'updateProject', 'deleteProject'])
     const milestones = loadTs('src/main/services/milestone.service.ts', { ...common, ...validation, ...relations }, ['getMilestones', 'getMilestoneById', 'createMilestone', 'updateMilestone', 'deleteMilestone'])
     const { validateCanvasDocument } = loadTs('src/shared/types/canvas.ts', {}, ['validateCanvasDocument'])
-    const tasks = loadTs('src/main/services/task.service.ts', { ...common, ...validation, ...relations, validateCanvasDocument }, ['getTasks', 'getTaskById', 'createTask', 'updateTask', 'deleteTask'])
-    const existing = loadTs('src/main/services/service.ts', common, ['getProjects', 'getProjectById', 'getProjectDetails', 'saveProjects', 'setTaskStatus'])
+    const tasks = loadTs('src/main/services/task.service.ts', { ...common, ...validation, ...relations, validateCanvasDocument }, ['getTasks', 'getTaskById', 'createTask', 'updateTask', 'deleteTask', 'moveTask'])
+    const existing = loadTs('src/main/services/service.ts', { ...common, ...tasks }, ['getProjects', 'getProjectById', 'getProjectDetails', 'saveProjects', 'setTaskStatus'])
+    const { validateNoteContent } = loadTs('src/shared/types/notes.ts', {}, ['validateNoteContent'])
+    const notes = loadTs('src/main/services/note.service.ts', { ...common, ...validation, ...relations, validateNoteContent }, ['createNote'])
 
     // Exercise the public preload API through registered IPC handlers.
     const handlers = new Map()
     const ipcMain = { handle(channel, handler) { assert.ok(!handlers.has(channel)); handlers.set(channel, handler) } }
     loadTs('src/main/ipc/crud.ipc.ts', { ipcMain, ...projects, ...milestones, ...tasks, ...existing, ...validation }, ['registerCrudIpc']).registerCrudIpc()
-    loadTs('src/main/ipc/projects.ipc.ts', { ipcMain, registerCrudIpc() {}, ...existing, saveCanvas() { throw new Error('Canvas out of scope') } }, ['registerProjectsIpc']).registerProjectsIpc()
+    loadTs('src/main/ipc/projects.ipc.ts', { ipcMain, registerCrudIpc() {}, ...existing, ...notes, saveCanvas() { throw new Error('Canvas out of scope') } }, ['registerProjectsIpc']).registerProjectsIpc()
     let exposed
     loadTs('src/preload/index.ts', {
       contextBridge: { exposeInMainWorld(_name, api) { exposed = api } },
@@ -46,6 +48,15 @@ async function main() {
 
     const project = await api.create({ name: ' First project ', description: 'Keep this', localdir: directory, github: 'https://github.com/example/repo' })
     const other = await api.create({ name: 'Second project' })
+    const content = JSON.stringify({ type: 'doc', content: [{ type: 'paragraph', content: [{ type: 'text', text: 'Next session: finish the directory', marks: [{ type: 'bold' }] }] }] })
+    const note = await api.notes.create({ projectID: project.projectID, title: ' Next session ', content })
+    assert.equal(note.title, 'Next session')
+    assert.equal(note.content, content)
+    assert.equal((await api.details(project.projectID)).notes[0].noteID, note.noteID)
+    assert.equal((await api.details(other.projectID)).notes.length, 0)
+    await assert.rejects(() => api.notes.create({ projectID: project.projectID, title: 'Empty', content: '{"type":"doc","content":[]}' }), /kosong/)
+    await assert.rejects(() => api.notes.create({ projectID: project.projectID, title: 'Broken', content: 'invalid' }), /rich text/)
+    await assert.rejects(() => api.notes.create({ projectID: 'missing', title: 'No project', content }), /Project tidak ditemukan/)
     assert.notEqual(project.projectID, other.projectID)
     assert.equal(project.name, 'First project')
     assert.equal(project.status, 'planning')
@@ -83,6 +94,9 @@ async function main() {
     assert.equal((await api.tasks.list(project.projectID, { milestoneID: null })).length, 1)
     assert.equal((await api.tasks.list(other.projectID)).length, 0)
     const changedTask = await api.tasks.update(project.projectID, task.taskID, { status: 'done', dueDate: '2026-12-11' })
+    const movedTasks = await api.tasks.move(project.projectID, task.taskID, { status: 'doing' })
+    assert.equal(movedTasks.find((item) => item.taskID === task.taskID).status, 'doing')
+    await api.tasks.move(project.projectID, task.taskID, { status: 'done' })
     assert.equal(changedTask.name, 'Write tests')
     assert.equal(changedTask.createdAt, task.createdAt)
     await api.tasks.update(project.projectID, task.taskID, { milestoneID: null })

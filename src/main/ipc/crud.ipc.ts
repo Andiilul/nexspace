@@ -2,11 +2,11 @@ import { ipcMain } from 'electron'
 import { getProjectById } from '../services/service'
 import { createProject, updateProject, deleteProject } from '../services/project.service'
 import { getMilestones, getMilestoneById, createMilestone, updateMilestone, deleteMilestone } from '../services/milestone.service'
-import { getTasks, getTaskById, createTask, updateTask, deleteTask } from '../services/task.service'
+import { getTasks, getTaskById, createTask, updateTask, deleteTask, moveTask } from '../services/task.service'
 import { assertID } from '../services/validation'
 import type {
   CreateProjectInput, UpdateProjectInput, CreateMilestoneInput, UpdateMilestoneInput,
-  CreateTaskInput, UpdateTaskInput, FetchTasksParams,
+  CreateTaskInput, UpdateTaskInput, FetchTasksParams, MoveTaskInput,
 } from '../../shared/types/project'
 
 export function registerCrudIpc(): void {
@@ -22,6 +22,7 @@ export function registerCrudIpc(): void {
   ipcMain.handle('milestones:delete', (_event, projectID: string, milestoneID: string) => deleteMilestone(projectID, milestoneID))
 
   ipcMain.handle('tasks:list', (_event, projectID: string, params?: FetchTasksParams) => getTasks(projectID, params))
+  ipcMain.handle('tasks:move', (_event, projectID: string, taskID: string, input: MoveTaskInput) => moveTask(projectID, taskID, input))
   ipcMain.handle('tasks:get', (_event, projectID: string, taskID: string) => getTaskById(projectID, taskID))
   ipcMain.handle('tasks:create', (_event, input: CreateTaskInput) => createTask(input))
   ipcMain.handle('tasks:update', (_event, projectID: string, taskID: string, patch: UpdateTaskInput) => updateTask(projectID, taskID, patch))

@@ -45,8 +45,7 @@ body {
 }
 button,
 input,
-textarea,
-select {
+textarea {
 	font: inherit;
 }
 button,
@@ -103,8 +102,7 @@ select:focus {
 	outline: 2px solid var(--nexspace-focus);
 	outline-offset: 1px;
 }
-textarea,
-select {
+textarea {
 	width: 100%;
 	padding: 11px 12px;
 	resize: vertical;
@@ -878,8 +876,7 @@ select {
 	margin-top: 22px;
 }
 .field-label input,
-.field-label textarea,
-.field-label select {
+.field-label textarea {
 	display: block;
 	margin-top: 9px;
 	font-size: 12px;

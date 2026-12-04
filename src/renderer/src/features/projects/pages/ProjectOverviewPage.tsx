@@ -121,6 +121,8 @@ export default function ProjectOverviewPage() {
 				</Flex>
 			</Stack>
 
+			<SectionLink to={`${base}/directory`}>Open directory</SectionLink>
+
 			<Separator borderColor={colors.border} />
 
 			<Flex gap="6" direction={{ base: "column", xl: "row" }} align="stretch">

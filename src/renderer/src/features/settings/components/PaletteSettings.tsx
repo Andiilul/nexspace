@@ -1,4 +1,5 @@
-import { Box, Flex, NativeSelect, Text } from '@chakra-ui/react'
+import { NSPDropdown } from '../../../components/ui/NSPDropdown';
+import { Box, Flex, Text } from '@chakra-ui/react'
 import { colors, palettes, type PaletteId } from '../../../../../shared/palette'
 
 type PaletteSettingsProps = {
@@ -20,8 +21,7 @@ export default function PaletteSettings({ value, onChange }: PaletteSettingsProp
             Choose the colors for your workspace.
           </Text>
         </Box>
-        <NativeSelect.Root width="180px">
-          <NativeSelect.Field
+        <NSPDropdown width="180px"
             aria-label="Color palette"
             value={value}
             bg={colors.input}
@@ -34,9 +34,7 @@ export default function PaletteSettings({ value, onChange }: PaletteSettingsProp
             {Object.entries(palettes).map(([id, item]) => (
               <option key={id} value={id}>{item.name}</option>
             ))}
-          </NativeSelect.Field>
-          <NativeSelect.Indicator />
-        </NativeSelect.Root>
+          </NSPDropdown>
       </Flex>
       <Flex gap="2" wrap="wrap" aria-label={`${selected.name} palette colors`}>
         {previewColors.map((name) => (

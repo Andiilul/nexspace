@@ -4,3 +4,11 @@ dist/
 *.log
 .env
 .env.local
+
+# Generated test output
+coverage/
+.nyc_output/
+test-results/
+test-output/
+playwright-report/
+blob-report/

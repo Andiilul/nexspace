@@ -1,5 +1,8 @@
 interface Window {
 	nexspace: {
+    closeGuard: import("../../shared/types/close-guard").CloseGuardApi;
+    terminal: import("../../shared/types/terminal").TerminalApi;
+    directory: import("../../shared/types/directory").DirectoryApi;
 		zoom: import('../../shared/zoom').ZoomApi;
 		projects: import('../../shared/types/project').ProjectsApi;
 		platform: string;

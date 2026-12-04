@@ -25,7 +25,8 @@ src/main/db/
 └── migrations/
     ├── 001-initial.sql          # schema awal
     ├── 002-task-status.sql      # Backlog sebagai status, hapus scope
-    └── 003-milestone-order.sql  # urutan milestone per project
+    ├── 003-milestone-order.sql  # urutan milestone per project
+    └── 004-task-order.sql       # urutan task per project/status
 ```
 
 Migration SQL dibundel ke main process. Versi disimpan melalui `PRAGMA user_version`.
@@ -111,6 +112,22 @@ Gunakan `npm run test:projects` untuk memeriksa filter, detail, pemisahan projec
 pembuatan project, dan penyimpanan status task serta metadata project.
 
 ## Pemeriksaan
+
+### Urutan task dan Kanban
+
+`ProjectTask.order` berupa integer non-negatif, terpisah dari status. Contoh
+`status=done, order=0` berarti posisi pertama di kolom Done, bukan string `done-0`.
+Migration 004 mengisi urutan data lama berdasarkan createdAt/taskID per project
+dan status. Service menjaga urutan mulai dari 0 setelah insert, pindah, atau delete.
+
+Kanban memakai ProjectTaskCard dan drag handle dnd-kit. Drop dalam kolom menata
+ulang posisi; drop ke kolom lain juga mengubah status. Penyimpanan otomatis pada
+drop, dengan tampilan optimistis dan pemulihan posisi sebelumnya jika gagal.
+Filter milestone hanya menyaring tampilan; referensi neighbor menjaga task yang
+tersembunyi tetap pada urutan relatifnya. Drop di luar kolom membatalkan perpindahan.
+
+`npm run test:task-order` memeriksa reorder, perubahan status, rollback, pemisahan
+project, insert bersamaan, task tersembunyi, serta persistence setelah database dibuka ulang.
 
 ### Perubahan schema: status task dan urutan milestone
 

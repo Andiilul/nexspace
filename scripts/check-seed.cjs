@@ -30,6 +30,10 @@ try {
   }
   assert.equal(db.prepare("SELECT name FROM Project WHERE projectID='seed-get-started'").get().name, 'Get Started')
   assert.equal(db.prepare("SELECT status FROM ProjectTask WHERE taskID='seed-task-idea'").get().status, 'backlog')
+  for (const status of ['backlog', 'todo', 'doing', 'done']) {
+    const rows = db.prepare('SELECT "order" FROM ProjectTask WHERE projectID=? AND status=? ORDER BY "order"').all('seed-get-started', status)
+    assert.deepEqual(rows.map((row) => row.order), rows.map((_row, index) => index))
+  }
   const canvas = db.prepare('SELECT * FROM ProjectCanvas').get()
   const nodes = JSON.parse(canvas.nodes)
   const edges = JSON.parse(canvas.edges)

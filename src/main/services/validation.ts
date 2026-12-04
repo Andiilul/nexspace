@@ -39,7 +39,7 @@ export const milestoneStatuses = ['not_started', 'in_progress', 'completed'] as 
 export const taskStatuses = ['backlog', 'todo', 'doing', 'done'] as const
 export const projectFields = ['name', 'description', 'github', 'figma', 'notion', 'localdir', 'status'] as const
 export const milestoneFields = ['name', 'description', 'dueDate', 'status', 'order'] as const
-export const taskFields = ['name', 'description', 'milestoneID', 'dueDate', 'status'] as const
+export const taskFields = ['name', 'description', 'milestoneID', 'dueDate', 'status', 'order'] as const
 
 export function projectValues(input: UpdateProjectInput): UpdateProjectInput {
   const values: UpdateProjectInput = {}
@@ -74,6 +74,10 @@ export function milestoneValues(input: UpdateMilestoneInput): UpdateMilestoneInp
 
 export function taskValues(input: UpdateTaskInput): UpdateTaskInput {
   const values: UpdateTaskInput = {}
+  if (input.order !== undefined) {
+    if (!Number.isSafeInteger(input.order) || input.order < 0) throw new Error('Order harus integer non-negatif.')
+    values.order = input.order
+  }
   if (input.name !== undefined) values.name = nameValue(input.name)
   if (input.description !== undefined) values.description = text(input.description)
   if (input.dueDate !== undefined) values.dueDate = dueDate(input.dueDate)

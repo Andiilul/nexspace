@@ -36,6 +36,7 @@ export interface ProjectMilestone {
 	updatedAt: string;
 }
 export interface ProjectTask {
+	order: number;
 	taskID: string;
 	projectID: string;
 	milestoneID: string | null;
@@ -84,7 +85,7 @@ export type UpdateMilestoneInput = Partial<Pick<ProjectMilestone,
   'name' | 'description' | 'dueDate' | 'status' | 'order'>>;
 export type CreateMilestoneInput = Pick<ProjectMilestone, 'projectID' | 'name'> & Omit<UpdateMilestoneInput, 'name'>;
 export type UpdateTaskInput = Partial<Pick<ProjectTask,
-  'name' | 'description' | 'milestoneID' | 'dueDate' | 'status'>>;
+  'name' | 'description' | 'milestoneID' | 'dueDate' | 'status' | 'order'>>;
 export type CreateTaskInput = Pick<ProjectTask, 'projectID' | 'name'> & Omit<UpdateTaskInput, 'name'>;
 export interface FetchTasksParams {
   search?: string;
@@ -100,13 +101,21 @@ export interface MilestonesApi {
   delete: (projectID: string, milestoneID: string) => Promise<void>;
 }
 export interface TasksApi {
+  move: (projectID: string, taskID: string, input: MoveTaskInput) => Promise<ProjectTask[]>;
   list: (projectID: string, params?: FetchTasksParams) => Promise<ProjectTask[]>;
   get: (projectID: string, taskID: string) => Promise<ProjectTask | null>;
   create: (input: CreateTaskInput) => Promise<ProjectTask>;
   update: (projectID: string, taskID: string, patch: UpdateTaskInput) => Promise<ProjectTask>;
   delete: (projectID: string, taskID: string) => Promise<void>;
 }
+
+export interface MoveTaskInput {
+  status: ProjectTask['status'];
+  // Insert before this task; null/omitted means append to the target column.
+  beforeTaskID?: string | null;
+}
 export interface ProjectsApi {
+  notes: { create: (input: import('./notes').CreateNoteInput) => Promise<ProjectNote> };
   get: (projectID: string) => Promise<Project | null>;
   create: (input: CreateProjectInput) => Promise<Project>;
   update: (projectID: string, patch: UpdateProjectInput) => Promise<Project>;

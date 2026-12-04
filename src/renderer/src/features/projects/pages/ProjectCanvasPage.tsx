@@ -1,4 +1,5 @@
-import { Box, Button, Flex, Input, NativeSelect, Stack, Text } from '@chakra-ui/react'
+import { NSPDropdown } from '../../../components/ui/NSPDropdown';
+import { Box, Button, Flex, Input, Stack, Text } from '@chakra-ui/react'
 import {
   ReactFlow, ReactFlowProvider, Background, Controls, MarkerType,
   addEdge, useNodesState, useEdgesState,
@@ -32,16 +33,13 @@ export default function ProjectCanvasPage() {
     <Stack gap="4" minWidth="0">
       [ UNDER DEVELOPMENT ]
       <Flex gap="3" wrap="wrap" align="center">
-        <NativeSelect.Root width="240px">
-          <NativeSelect.Field aria-label="Canvas" value={selectedID}
+        <NSPDropdown width="240px" aria-label="Canvas" value={selectedID}
             onChange={(event) => setSelectedID(event.target.value)}>
             {!canvas && <option value="">Choose canvas</option>}
             {details.canvases.map((item) => <option key={item.canvasID} value={item.canvasID}>{item.name}</option>)}
             {draft && !details.canvases.some((item) => item.canvasID === draft.canvasID) &&
               <option value={draft.canvasID}>{draft.name} (unsaved)</option>}
-          </NativeSelect.Field>
-          <NativeSelect.Indicator />
-        </NativeSelect.Root>
+          </NSPDropdown>
         <Button variant="outline" size="sm" onClick={createCanvas}>New canvas</Button>
       </Flex>
       {canvas ? <CanvasLoader key={canvas.canvasID} canvas={canvas} /> :
@@ -105,13 +103,10 @@ function CanvasEditor({ canvas, document }: { canvas: ProjectCanvas; document: R
         <Input aria-label="Canvas name" value={name} width="220px" size="sm" maxLength={120} disabled={saving}
           onChange={(event) => { setName(event.target.value); setDirty(true) }} />
         <Button size="sm" variant="outline" disabled={!instance || saving} onClick={() => addNode()}>+ Note</Button>
-        <NativeSelect.Root width="200px" size="sm" disabled={!instance || saving}>
-          <NativeSelect.Field aria-label="Add Task Box" value="" onChange={(event) => addNode(event.target.value)}>
+        <NSPDropdown width="200px" size="sm" disabled={!instance || saving} aria-label="Add Task Box" value="" onChange={(event) => addNode(event.target.value)}>
             <option value="">+ Task Box</option>
             {details.tasks.map((task) => <option key={task.taskID} value={task.taskID}>{task.name}</option>)}
-          </NativeSelect.Field>
-          <NativeSelect.Indicator />
-        </NativeSelect.Root>
+          </NSPDropdown>
         <Button size="sm" onClick={() => void save()} disabled={!instance || saving || !dirty || !name.trim()}>
           {saving ? 'Saving…' : 'Save canvas'}
         </Button>

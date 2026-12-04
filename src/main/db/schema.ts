@@ -25,7 +25,8 @@ export interface DatabaseSchema {
     status: Generated<ProjectMilestone['status']>
     order: Generated<number>
   }
-  ProjectTask: Omit<ProjectTask, 'description' | 'milestoneID' | 'dueDate' | 'status'> & {
+  ProjectTask: Omit<ProjectTask, 'description' | 'milestoneID' | 'dueDate' | 'status' | 'order'> & {
+    order: Generated<number>
     description: Generated<string>
     milestoneID: Generated<string | null>
     dueDate: Generated<string | null>

@@ -1,3 +1,4 @@
+import { createNote } from '../services/note.service'
 import { ipcMain } from 'electron'
 import { registerCrudIpc } from './crud.ipc'
 import { saveCanvas } from '../services/canvas.service'
@@ -12,6 +13,7 @@ function id(value: unknown): asserts value is string {
 
 export function registerProjectsIpc(): void {
   registerCrudIpc()
+  ipcMain.handle('notes:create', (_event, input) => createNote(input))
   ipcMain.handle('projects:canvas-save', (_event, input: SaveCanvasInput) => saveCanvas(input))
   ipcMain.handle('projects:list', (_event, params: FetchProjectsParams = {}) => {
     if (!params || typeof params !== 'object' ||

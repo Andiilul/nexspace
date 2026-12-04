@@ -1,9 +1,12 @@
+import { bindCloseGuard, registerCloseGuardIpc, requestQuitApproval } from "./ipc/close-guard.ipc";
 import { app, BrowserWindow, ipcMain, shell } from "electron";
 import { join } from "node:path";
 import { palette } from "../shared/palette";
 import appIcon from "../../build/icon.ico?asset";
 import { initializeDatabase, closeDatabase } from "./db";
 import { seedDatabase } from "./db/seed";
+import { registerTerminalIpc, closeAllTerminals } from "./ipc/terminal.ipc";
+import { registerDirectoryIpc } from "./ipc/directory.ipc";
 import { registerProjectsIpc } from "./ipc/projects.ipc";
 import { registerZoomIpc, bindWindowZoom } from "./ipc/zoom.ipc";
 
@@ -31,6 +34,7 @@ function createWindow(): void {
 		},
 	});
 	bindWindowZoom(window);
+  bindCloseGuard(window);
 	ipcMain.on("window:minimize", (event) => {
 		BrowserWindow.fromWebContents(event.sender)?.minimize();
 	});
@@ -103,6 +107,9 @@ function createWindow(): void {
 app.whenReady().then(() => {
 	const database = initializeDatabase();
 	registerProjectsIpc();
+  registerCloseGuardIpc();
+	registerDirectoryIpc();
+  registerTerminalIpc();
 	registerZoomIpc();
 	if (!app.isPackaged && process.env.NEXSPACE_SEED === "1") {
 		console.log("[database:seed]", seedDatabase(database));
@@ -116,6 +123,8 @@ app.whenReady().then(() => {
 let databaseClosed = false;
 let databaseClosing = false;
 app.on("before-quit", (event) => {
+  if (requestQuitApproval()) { event.preventDefault(); return; }
+	closeAllTerminals();
 	if (databaseClosed) return;
 	event.preventDefault();
 	if (databaseClosing) return;

@@ -15,3 +15,17 @@ function createTestQueryDatabase(connection) {
 }
 
 module.exports = { loadTs, createTestQueryDatabase }
+
+function createTestTaskService(query) {
+  const validation = loadTs('src/main/services/validation.ts', {}, [
+    'assertID', 'inputObject', 'nameValue', 'enumValue', 'projectStatuses', 'milestoneStatuses',
+    'taskStatuses', 'projectFields', 'milestoneFields', 'taskFields', 'projectValues', 'milestoneValues', 'taskValues',
+  ])
+  const relations = loadTs('src/main/services/relations.ts', {}, ['requireProject', 'requireMilestone', 'orderedMilestones', 'writeMilestoneOrder'])
+  const { validateCanvasDocument } = loadTs('src/shared/types/canvas.ts', {}, ['validateCanvasDocument'])
+  return loadTs('src/main/services/task.service.ts', {
+    getQueryDatabase: () => query, randomUUID: require('node:crypto').randomUUID,
+    ...validation, ...relations, validateCanvasDocument,
+  }, ['getTasks', 'getTaskById', 'createTask', 'updateTask', 'deleteTask', 'moveTask'])
+}
+module.exports.createTestTaskService = createTestTaskService

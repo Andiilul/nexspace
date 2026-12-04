@@ -1,4 +1,5 @@
 import { getQueryDatabase } from '../db'
+import { updateTask } from './task.service'
 import type {
   ProjectDetails, SaveProjectInput, ProjectTask, FetchProjectsParams,
   FetchProjectsResponse, FetchProjectByIdParams, FetchProjectByIdResponse,
@@ -32,7 +33,7 @@ export async function getProjectDetails(projectID: string): Promise<ProjectDetai
       trx.selectFrom('ProjectMilestone').selectAll().where('projectID', '=', projectID)
         .orderBy('order').orderBy('createdAt').orderBy('milestoneID').execute(),
       trx.selectFrom('ProjectTask').selectAll().where('projectID', '=', projectID)
-        .orderBy('createdAt').orderBy('taskID').execute(),
+        .orderBy('status').orderBy('order').orderBy('createdAt').orderBy('taskID').execute(),
       trx.selectFrom('ProjectNotes').selectAll().where('projectID', '=', projectID)
         .orderBy('createdAt', 'desc').orderBy('noteID').execute(),
       trx.selectFrom('ProjectCanvas').selectAll().where('projectID', '=', projectID)
@@ -55,8 +56,5 @@ export async function saveProjects(projects: SaveProjectInput[]): Promise<FetchP
 }
 
 export async function setTaskStatus(projectID: string, taskID: string, status: ProjectTask['status']): Promise<void> {
-  const result = await getQueryDatabase().updateTable('ProjectTask')
-    .set({ status, updatedAt: new Date().toISOString() })
-    .where('projectID', '=', projectID).where('taskID', '=', taskID).executeTakeFirst()
-  if (result.numUpdatedRows === 0n) throw new Error('Task tidak ditemukan pada project ini.')
+  await updateTask(projectID, taskID, { status })
 }

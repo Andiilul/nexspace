@@ -1,7 +1,7 @@
 const assert = require('node:assert/strict')
 const { DatabaseSync } = require('node:sqlite')
 const { migrateDatabase } = require('./database-test-helpers.cjs')
-const { loadTs, createTestQueryDatabase } = require('./query-test-helpers.cjs')
+const { loadTs, createTestQueryDatabase, createTestTaskService } = require('./query-test-helpers.cjs')
 
 async function main() {
   const db = new DatabaseSync(':memory:')
@@ -11,7 +11,7 @@ async function main() {
     migrateDatabase(db)
     loadTs('src/main/db/seed.ts', {}, ['seedDatabase']).seedDatabase(db)
     query = createTestQueryDatabase(db)
-    const service = loadTs('src/main/services/service.ts', { getQueryDatabase: () => query }, ['getProjects', 'getProjectById', 'getProjectDetails', 'saveProjects', 'setTaskStatus'])
+    const service = loadTs('src/main/services/service.ts', { getQueryDatabase: () => query, ...createTestTaskService(query) }, ['getProjects', 'getProjectById', 'getProjectDetails', 'saveProjects', 'setTaskStatus'])
     assert.equal((await service.getProjects()).length, 4)
     assert.equal((await service.getProjects({ search: '  STARTED  ' })).length, 1)
     assert.equal((await service.getProjects({ status: 'planning' })).length, 3)

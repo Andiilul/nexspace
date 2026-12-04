@@ -90,6 +90,8 @@ export default function ProjectMilestoneCard({
 			width="full"
 			height="full"
 			padding="5"
+			whiteSpace="normal"
+			{...props}
 		>
 			<Flex as="span" direction="column" gap="4" width="full" minWidth="0">
 				<Flex as="span" justify="space-between" gap="3">

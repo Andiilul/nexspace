@@ -38,10 +38,12 @@ const formatShortDate = (date: string) =>
 	}).format(new Date(`${date}T12:00:00`));
 
 export default function ProjectProgressNotePage() {
-  const { details } = useProjectDetails();
-  if (!details.notes.length) return <Text color={colors.textMuted}>Belum ada Progress Notes pada project ini.</Text>;
-  const notes = details.notes.map((note) => ({ id: note.noteID, date: note.createdAt.slice(0, 10), title: note.title, content: <RichText content={note.content} /> }));
-  return <ProgressNotesView key={details.project.projectID} notes={notes} />;
+  const { details, createNote } = useProjectDetails();
+  const notes = [...details.notes].sort((a, b) => b.createdAt.localeCompare(a.createdAt) || a.noteID.localeCompare(b.noteID)).map((note) => ({ id: note.noteID, date: note.createdAt.slice(0, 10), title: note.title, content: <RichText content={note.content} /> }));
+  return <Stack gap="5">
+    <NSPButton alignSelf="flex-end" size="sm" onClick={createNote}>+ Create note</NSPButton>
+    {notes.length ? <ProgressNotesView key={details.project.projectID} notes={notes} /> : <Text color={colors.textMuted}>Belum ada Progress Notes pada project ini.</Text>}
+  </Stack>;
 }
 
 function ProgressNotesView({ notes }: { notes: ProgressNotePreview[] }) {
@@ -106,7 +108,7 @@ function ProgressNotesView({ notes }: { notes: ProgressNotePreview[] }) {
 		});
 
 		return () => cancelAnimationFrame(frame);
-	}, [viewMode]);
+	}, [viewMode, notes]);
 
 	// Observe notes inside the notes container only.
 	useEffect(() => {
@@ -148,7 +150,7 @@ function ProgressNotesView({ notes }: { notes: ProgressNotePreview[] }) {
 		});
 
 		return () => observer.disconnect();
-	}, [viewMode]);
+	}, [viewMode, notes]);
 
 	return (
 		<Stack

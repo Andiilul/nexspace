@@ -1,9 +1,10 @@
+import ProjectNoteReminder from '../components/ProjectNoteReminder'
 import { Box, Heading, Text, Button, Stack } from '@chakra-ui/react'
 import { Link, Outlet, useParams, useOutletContext } from 'react-router'
 import { useEffect, useState, useCallback } from 'react'
 import type { ProjectDetails } from '../../../../../shared/types/project'
 
-type ProjectContext = { details: ProjectDetails; refresh: () => Promise<void> }
+type ProjectContext = { details: ProjectDetails; refresh: () => Promise<void>; createNote: () => void }
 export const useProjectDetails = () => useOutletContext<ProjectContext>()
 
 
@@ -16,6 +17,7 @@ function ProjectDetailContent({ projectID }: { projectID: string }) {
   const [details, setDetails] = useState<ProjectDetails | null>(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
+  const [creatingNote, setCreatingNote] = useState(false)
   const refresh = useCallback(async () => {
     setError('')
     try { setDetails(await window.nexspace.projects.details(projectID)) }
@@ -33,7 +35,8 @@ function ProjectDetailContent({ projectID }: { projectID: string }) {
 
   return (
     <Box>
-      <Outlet context={{ details, refresh } satisfies ProjectContext} />
+      <ProjectNoteReminder projectID={projectID} creating={creatingNote} onCreatingChange={setCreatingNote} onCreated={() => void refresh()} />
+      <Outlet context={{ details, refresh, createNote: () => setCreatingNote(true) } satisfies ProjectContext} />
     </Box>
   )
 }

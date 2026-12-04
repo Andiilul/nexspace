@@ -75,12 +75,14 @@ Table ProjectTask {
   description text [not null, default: '']
   dueDate text
   status task_status [not null, default: 'todo']
+  order integer [not null, default: 0, note: 'Zero-based order within project and status']
   createdAt text [not null]
   updatedAt text [not null]
 
   indexes {
     (projectID, milestoneID)
     milestoneID
+    (projectID, status, order)
   }
 
   Note: '''

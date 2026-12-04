@@ -55,12 +55,19 @@ await api.tasks.get(projectID, task.taskID)
 await api.tasks.update(projectID, task.taskID, { status: 'doing' })
 await api.tasks.update(projectID, task.taskID, { milestoneID: milestone.milestoneID })
 await api.tasks.update(projectID, task.taskID, { milestoneID: null, dueDate: null })
+await api.tasks.move(projectID, task.taskID, { status: 'doing', beforeTaskID: null })
+// beforeTaskID: null = akhir kolom. Isi taskID tujuan untuk menyisipkan sebelumnya.
 await api.tasks.delete(projectID, task.taskID)
 ```
 
 Status: backlog, todo, doing, done. Default task baru adalah todo. Milestone bersifat
 opsional dan harus berada dalam project yang sama. Filter milestoneID yang tidak
 dikirim berarti semua milestone; null berarti hanya task tanpa milestone.
+
+Task memiliki `order` angka per project/status. Create menambah di akhir kolom
+secara default; patch order menyisipkan pada index baru. Mengganti status tanpa
+order menambah task ke akhir kolom tujuan. `move()` menyimpan perpindahan secara
+atomik dan mengembalikan seluruh task project beserta order terbaru.
 
 Penghapusan task membersihkan Task Box dan arrow terkait pada canvas milik project
 itu dalam transaksi yang sama. Canvas lain, Note Box, Progress Notes, dan task lain
