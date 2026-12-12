@@ -3,9 +3,9 @@ import { FiGithub } from 'react-icons/fi';
 import ProjectSidebar from "../../features/projects/components/ProjectSidebar";
 import { useWorkspace } from "../../app/workspace";
 import TitleBar from "./TitleBar";
-import { Box, Drawer, Image, Portal, Text } from "@chakra-ui/react";
+import { Box, Drawer, Portal, Text } from "@chakra-ui/react";
 import { useEffect, useLayoutEffect, useState } from "react";
-import logo from "../../../../../images/logo/Logo Icon Only.svg";
+import NexspaceLogo from "../ui/NexspaceLogo";
 import { NSPButton } from "../ui/NSPButton";
 import { colors } from "../../../../shared/palette";
 
@@ -55,14 +55,7 @@ export default function AppLayout() {
           } : undefined}>
 				<aside className="sidebar">
 					<NavLink to="/" className="brand" aria-label="Nexspace home">
-						<Image
-							src={logo}
-							alt=""
-							width="48px"
-							height="40px"
-							objectFit="contain"
-							flexShrink="0"
-						/>{" "}
+            <NexspaceLogo />
             <span className="brand-name">nexspace</span>
 						<span className="lime-dot">.</span>
 					</NavLink>
