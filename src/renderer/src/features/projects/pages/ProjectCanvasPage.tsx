@@ -318,14 +318,13 @@ function CanvasEditor({
           </Text>
           <Flex as="label" align="center" gap="2" fontSize="xs">
             Background
-            <input
+            <Box asChild width="28px" height="28px" border="0" cursor="pointer"><input
               type="color"
               aria-label="Canvas background"
               value={background}
               disabled={backgroundSaving}
               onChange={(event) => void changeBackground(event.target.value)}
-              style={{ width: 28, height: 28, border: 0, cursor: "pointer" }}
-            />
+            /></Box>
           </Flex>
         </Flex>
       </Flex>

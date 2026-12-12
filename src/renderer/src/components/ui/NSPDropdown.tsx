@@ -47,7 +47,7 @@ export const NSPDropdown = forwardRef<HTMLSelectElement, NSPDropdownProps>(
           py="0"
           ps="3"
           pe="8"
-          bg={colors.input}
+          borderWidth="1px" borderColor={colors.borderStrong} borderRadius="8px" bg={colors.input}
           color={colors.text}
           css={{
             "& option, & optgroup": {

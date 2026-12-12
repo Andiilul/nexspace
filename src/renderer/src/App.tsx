@@ -2,7 +2,7 @@ import { GitHubProvider } from "./features/github/github";
 import { GitHubPrototypeProvider } from "./features/github/prototype";
 import AppRouter from "./app/router";
 import { WorkspaceProvider } from "./app/workspace";
-import "./styles.css";
+import "./global.css";
 
 export default function App() {
   return (

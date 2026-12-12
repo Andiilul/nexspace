@@ -1,6 +1,7 @@
+import { colors } from "../../../../../shared/palette";
 import { NSPDropdown } from "../../../components/ui/NSPDropdown";
 import { useState } from "react";
-import { Button } from "@chakra-ui/react";
+import { Button, Box } from "@chakra-ui/react";
 import { useWorkspace } from "../../../app/workspace";
 import PageHeading from "../../../components/ui/PageHeading";
 import PaletteSettings from "../components/PaletteSettings";
@@ -15,56 +16,176 @@ export default function SettingsPage() {
         title="Settings"
         description="A few small adjustments for a better workspace."
       />
-      <section className="settings-section">
-        <div className="settings-intro">
-          <h2>Appearance</h2>
-          <p>Set the mood for your workspace.</p>
+      <Box
+        as="section"
+        display="grid"
+        gridTemplateColumns={{
+          base: "1fr",
+          sm: "1fr",
+          md: "145px 1fr",
+          lg: "190px minmax(0, 1fr)",
+        }}
+        gap={{
+          base: "15px",
+          sm: "15px",
+          md: "18px",
+          lg: "28px",
+        }}
+        padding="26px 0"
+        paddingTop="0"
+        borderBottom="1px solid var(--nexspace-border-muted)"
+      >
+        <div>
+          <Box
+            as="h2"
+            margin="3px 0 9px"
+            fontSize="14px"
+            fontWeight="600"
+            letterSpacing="-0.3px"
+          >
+            Appearance
+          </Box>
+          <Box as="p" fontSize="11px" lineHeight="1.8" color={colors.textMuted}>
+            Set the mood for your workspace.
+          </Box>
         </div>
-        <div className="settings-panel">
+        <Box
+          background={colors.surface}
+          border="1px solid var(--nexspace-border)"
+          borderRadius="11px"
+          padding="0 22px"
+        >
           <PaletteSettings
             value={draft.palette ?? "forest"}
             mode={draft.themeMode}
             onModeChange={(themeMode) => {
-              setDraft({ ...draft, themeMode });
+              setDraft({
+                ...draft,
+                themeMode,
+              });
               setSaved(false);
             }}
             onChange={(palette) => {
-              setDraft({ ...draft, palette });
+              setDraft({
+                ...draft,
+                palette,
+              });
               setSaved(false);
             }}
           />
+        </Box>
+      </Box>
+      <Box
+        as="section"
+        display="grid"
+        gridTemplateColumns={{
+          base: "1fr",
+          sm: "1fr",
+          md: "145px 1fr",
+          lg: "190px minmax(0, 1fr)",
+        }}
+        gap={{
+          base: "15px",
+          sm: "15px",
+          md: "18px",
+          lg: "28px",
+        }}
+        padding="26px 0"
+        borderBottom="1px solid var(--nexspace-border-muted)"
+      >
+        <div>
+          <Box
+            as="h2"
+            margin="3px 0 9px"
+            fontSize="14px"
+            fontWeight="600"
+            letterSpacing="-0.3px"
+          >
+            Projects
+          </Box>
+          <Box as="p" fontSize="11px" lineHeight="1.8" color={colors.textMuted}>
+            Pick up where you left off.
+          </Box>
         </div>
-      </section>
-      <section className="settings-section">
-        <div className="settings-intro">
-          <h2>Projects</h2>
-          <p>Pick up where you left off.</p>
-        </div>
-        <div className="settings-panel">
+        <Box
+          background={colors.surface}
+          border="1px solid var(--nexspace-border)"
+          borderRadius="11px"
+          padding="0 22px"
+        >
           <Toggle
             title="Progress note reminder"
             description="Ask to write a note when leaving a project or closing Nexspace. Turn off to always skip."
             checked={draft.noteReminder}
             onChange={() => {
-              setDraft({ ...draft, noteReminder: !draft.noteReminder });
+              setDraft({
+                ...draft,
+                noteReminder: !draft.noteReminder,
+              });
               setSaved(false);
             }}
           />
+        </Box>
+      </Box>
+      <Box
+        as="section"
+        display="grid"
+        gridTemplateColumns={{
+          base: "1fr",
+          sm: "1fr",
+          md: "145px 1fr",
+          lg: "190px minmax(0, 1fr)",
+        }}
+        gap={{
+          base: "15px",
+          sm: "15px",
+          md: "18px",
+          lg: "28px",
+        }}
+        padding="26px 0"
+        borderBottom="1px solid var(--nexspace-border-muted)"
+      >
+        <div>
+          <Box
+            as="h2"
+            margin="3px 0 9px"
+            fontSize="14px"
+            fontWeight="600"
+            letterSpacing="-0.3px"
+          >
+            Terminal
+          </Box>
+          <Box as="p" fontSize="11px" lineHeight="1.8" color={colors.textMuted}>
+            Your preferred command line.
+          </Box>
         </div>
-      </section>
-      <section className="settings-section">
-        <div className="settings-intro">
-          <h2>Terminal</h2>
-          <p>Your preferred command line.</p>
-        </div>
-        <div className="settings-panel">
-          <div className="setting-row">
+        <Box
+          background={colors.surface}
+          border="1px solid var(--nexspace-border)"
+          borderRadius="11px"
+          padding="0 22px"
+        >
+          <Box
+            display="flex"
+            alignItems="center"
+            justifyContent="space-between"
+            gap="18px"
+            padding="21px 0"
+          >
             <div>
-              <h3>Default shell</h3>
-              <p>
+              <Box as="h3" margin="0" fontSize="12px" fontWeight="600">
+                Default shell
+              </Box>
+              <Box
+                as="p"
+                fontSize="10px"
+                lineHeight="1.8"
+                color={colors.textMuted}
+                marginTop="6px"
+              >
                 Used when opening a new terminal. Existing sessions keep their
                 shell.
-              </p>
+              </Box>
             </div>
             <NSPDropdown
               aria-label="Default shell"
@@ -83,32 +204,110 @@ export default function SettingsPage() {
               <option value="powershell">PowerShell</option>
               <option value="cmd">CMD</option>
             </NSPDropdown>
-          </div>
+          </Box>
+        </Box>
+      </Box>
+      <Box
+        as="section"
+        display="grid"
+        gridTemplateColumns={{
+          base: "1fr",
+          sm: "1fr",
+          md: "145px 1fr",
+          lg: "190px minmax(0, 1fr)",
+        }}
+        gap={{
+          base: "15px",
+          sm: "15px",
+          md: "18px",
+          lg: "28px",
+        }}
+        padding="26px 0"
+        borderBottom="1px solid var(--nexspace-border-muted)"
+      >
+        <div>
+          <Box
+            as="h2"
+            margin="3px 0 9px"
+            fontSize="14px"
+            fontWeight="600"
+            letterSpacing="-0.3px"
+          >
+            About Nexspace
+          </Box>
+          <Box as="p" fontSize="11px" lineHeight="1.8" color={colors.textMuted}>
+            A space to make things happen.
+          </Box>
         </div>
-      </section>
-      <section className="settings-section">
-        <div className="settings-intro">
-          <h2>About Nexspace</h2>
-          <p>A space to make things happen.</p>
-        </div>
-        <div className="settings-panel about-panel">
-          <div className="brand-mark">n</div>
+        <Box
+          background={colors.surface}
+          border="1px solid var(--nexspace-border)"
+          borderRadius="11px"
+          padding="0 22px"
+          paddingTop="20px"
+          paddingBottom="20px"
+          display="flex"
+          alignItems="center"
+          gap="15px"
+        >
+          <Box
+            display="grid"
+            placeItems="center"
+            background={colors.accent}
+            color={colors.accentContrast}
+            borderRadius="9px"
+            width="42px"
+            height="42px"
+            fontSize="25px"
+            fontWeight="800"
+            fontStyle="italic"
+          >
+            n
+          </Box>
           <div>
-            <h3>
-              Nexspace <span className="version">v1.0.0</span>
-            </h3>
-            <p>
+            <Box as="h3" margin="0" fontSize="15px" fontWeight="600">
+              Nexspace{" "}
+              <Box
+                as="span"
+                fontSize="9px"
+                color={colors.textAccent}
+                marginLeft="9px"
+              >
+                v1.0.0
+              </Box>
+            </Box>
+            <Box
+              as="p"
+              fontSize="10px"
+              lineHeight="1.8"
+              color={colors.textMuted}
+              marginTop="6px"
+            >
               Electron {window.nexspace?.versions.electron ?? "preview"} · React
               · Chakra UI
-            </p>
-            <p>Interface mock · stored on this device</p>
+            </Box>
+            <Box
+              as="p"
+              fontSize="10px"
+              lineHeight="1.8"
+              color={colors.textMuted}
+              marginTop="6px"
+            >
+              Interface mock · stored on this device
+            </Box>
           </div>
-        </div>
-      </section>
-      <div className="form-actions">
-        <span role="status" className="save-status">
+        </Box>
+      </Box>
+      <Box
+        display="flex"
+        justifyContent="flex-end"
+        alignItems="center"
+        gap="12px"
+        marginTop="23px"
+      >
+        <Box as="span" role="status" fontSize="10px" color={colors.textAccent}>
           {saved ? "✓ Preferences saved on this device" : ""}
-        </span>
+        </Box>
         <Button
           onClick={() => {
             setPreferences(draft);
@@ -117,7 +316,7 @@ export default function SettingsPage() {
         >
           Save changes
         </Button>
-      </div>
+      </Box>
     </>
   );
 }
@@ -133,21 +332,58 @@ function Toggle({
   onChange: () => void;
 }) {
   return (
-    <div className="setting-row">
+    <Box
+      display="flex"
+      alignItems="center"
+      justifyContent="space-between"
+      gap="18px"
+      padding="21px 0"
+    >
       <div>
-        <h3>{title}</h3>
-        <p>{description}</p>
+        <Box as="h3" margin="0" fontSize="12px" fontWeight="600">
+          {title}
+        </Box>
+        <Box
+          as="p"
+          fontSize="10px"
+          lineHeight="1.8"
+          color={colors.textMuted}
+          marginTop="6px"
+        >
+          {description}
+        </Box>
       </div>
-      <button
+      <Button
         type="button"
         role="switch"
+        variant="plain"
+        minWidth="0"
         aria-checked={checked}
         aria-label={title}
-        className={`toggle ${checked ? "on" : ""}`}
+        display="flex"
+        alignItems="center"
+        flexShrink="0"
+        width="33px"
+        height="20px"
+        borderRadius="full"
+        borderWidth="1px"
+        borderColor={checked ? colors.accent : colors.borderStrong}
+        bg={checked ? colors.accent : colors.toggleTrack}
+        p="2px"
         onClick={onChange}
       >
-        <span />
-      </button>
-    </div>
+        <Box
+          as="span"
+          boxSize="14px"
+          rounded="full"
+          bg={checked ? colors.accentContrast : colors.toggleThumb}
+          transform={checked ? "translateX(12px)" : "none"}
+          transition="transform 150ms ease"
+          _motionReduce={{
+            transition: "none",
+          }}
+        />
+      </Button>
+    </Box>
   );
 }

@@ -12,8 +12,6 @@ import ProjectPlanningSummary from "../components/ProjectPlanningSummary";
 import { RoadmapList } from "../components/RoadmapList";
 import { Kanban } from "../components/Kanban";
 import { colors } from "../../../../../shared/palette";
-import "./project-planning.css";
-
 export default function ProjectRoadmapPage() {
   const forms = useProjectForms();
   const revision = forms?.revision ?? 0;
@@ -38,7 +36,6 @@ export default function ProjectRoadmapPage() {
   } | null>(null);
   const suppressCardClick = useRef(false);
   const [draggingMilestones, setDraggingMilestones] = useState(false);
-
   function startMilestoneDrag(event: PointerEvent<HTMLDivElement>) {
     if (event.pointerType !== "mouse" || event.button !== 0 || !event.isPrimary)
       return;
@@ -51,7 +48,6 @@ export default function ProjectRoadmapPage() {
       moved: false,
     };
   }
-
   function moveMilestoneDrag(event: PointerEvent<HTMLDivElement>) {
     const drag = dragScroll.current;
     if (!drag || drag.pointerID !== event.pointerId) return;
@@ -75,7 +71,6 @@ export default function ProjectRoadmapPage() {
     event.preventDefault();
     event.currentTarget.scrollLeft = drag.left - distance;
   }
-
   function endMilestoneDrag(event: PointerEvent<HTMLDivElement>) {
     if (dragScroll.current?.pointerID !== event.pointerId) return;
     dragScroll.current = null;
@@ -85,7 +80,6 @@ export default function ProjectRoadmapPage() {
       event.currentTarget.releasePointerCapture(event.pointerId);
     }
   }
-
   function scrollMilestones(direction: number) {
     const container = milestoneScroll.current;
     if (!container) return;
@@ -98,12 +92,10 @@ export default function ProjectRoadmapPage() {
         : "smooth",
     });
   }
-
   useEffect(() => {
     let active = true;
     setLoading(true);
     setError("");
-
     async function loadRoadmap() {
       try {
         if (!projectId) throw new Error("ID project tidak tersedia.");
@@ -126,13 +118,11 @@ export default function ProjectRoadmapPage() {
         if (active) setLoading(false);
       }
     }
-
     void loadRoadmap();
     return () => {
       active = false;
     };
   }, [projectId, retry, revision]);
-
   const selectedMilestone = milestones.find(
     (milestone) => milestone.milestoneID === selected,
   );
@@ -143,7 +133,6 @@ export default function ProjectRoadmapPage() {
   const planned = tasks.filter((task) => task.status !== "backlog");
   const plannedCount = planned.length;
   const done = planned.filter((task) => task.status === "done").length;
-
   async function changeTaskStatus(
     taskID: string,
     status: ProjectTask["status"],
@@ -159,7 +148,6 @@ export default function ProjectRoadmapPage() {
       setBusy(false);
     }
   }
-
   if (loading) return <Text role="status">Loading roadmap…</Text>;
   if (error)
     return (
@@ -174,22 +162,35 @@ export default function ProjectRoadmapPage() {
       </Stack>
     );
   if (!project) return <Text>Project tidak ditemukan.</Text>;
-
   return (
-    <Stack className="rm-demo" gap="5" width="full" minWidth="0" mb="240px">
+    <Stack gap="5" width="full" minWidth="0" mb="240px" color={colors.text}>
       <ProjectPlanningSummary
         projectName={project.name}
         plannedCount={plannedCount}
         done={done}
         error={error}
       />
-      <div className="rm-caption">
-        <h2>Target apa yang ingin dicapai?</h2>
-        <p>
+      <Box marginBottom="20px">
+        <Box
+          as="h2"
+          margin="0"
+          fontSize="18px"
+          fontWeight="600"
+          letterSpacing="-0.3px"
+        >
+          Target apa yang ingin dicapai?
+        </Box>
+        <Box
+          as="p"
+          fontSize="12px"
+          color={colors.textMuted}
+          marginTop="8px"
+          lineHeight="1.8"
+        >
           Setiap milestone adalah hasil penting, dengan task sebagai pekerjaan
           untuk mencapainya. Pilih tahap untuk melihat detail.
-        </p>
-      </div>
+        </Box>
+      </Box>
       <Stack gap="2" minWidth="0">
         <Flex justify="flex-end" gap="2" wrap="wrap">
           <Button size="sm" onClick={() => forms?.milestone()}>
@@ -236,7 +237,6 @@ export default function ProjectRoadmapPage() {
           tabIndex={0}
           cursor={draggingMilestones ? "grabbing" : "grab"}
           userSelect="none"
-          css={{ "& button": { cursor: "inherit" } }}
           onPointerDown={startMilestoneDrag}
           onPointerMove={moveMilestoneDrag}
           onPointerUp={endMilestoneDrag}

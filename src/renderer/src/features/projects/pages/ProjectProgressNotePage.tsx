@@ -224,15 +224,7 @@ function ProgressNotesView({
           overflowX="hidden"
           gap="1"
           pr="2"
-          css={{
-            "&::-webkit-scrollbar": {
-              width: "4px",
-            },
-            "&::-webkit-scrollbar-thumb": {
-              background: colors.border,
-              borderRadius: "10px",
-            },
-          }}
+          _scrollbar={{ width: '4px' }} _scrollbarThumb={{ bg: colors.border, borderRadius: '10px' }}
         >
           {notes.map((note) => {
             const active = activeId === note.id;
@@ -374,16 +366,7 @@ function ProgressNotesView({
           gap="8"
           pr="3"
           pb="6"
-          css={{
-            scrollBehavior: "smooth",
-            "&::-webkit-scrollbar": {
-              width: "5px",
-            },
-            "&::-webkit-scrollbar-thumb": {
-              background: colors.border,
-              borderRadius: "10px",
-            },
-          }}
+          scrollBehavior="smooth" _scrollbar={{ width: '5px' }} _scrollbarThumb={{ bg: colors.border, borderRadius: '10px' }}
         >
           {displayedNotes.map((note, index) => (
             <Stack

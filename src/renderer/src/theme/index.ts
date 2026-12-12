@@ -49,7 +49,11 @@ export const system = createSystem(
       },
       recipes: {
         button: {
-          base: { focusRingColor: colors.focus },
+          base: {
+            focusRingColor: colors.focus,
+            transition:
+              "background 180ms ease, border-color 180ms ease, color 180ms ease",
+          },
           variants: {
             variant: {
               solid: {
@@ -68,7 +72,29 @@ export const system = createSystem(
             },
           },
         },
-        input: { base: { focusRingColor: colors.focus } },
+        input: {
+          base: {
+            focusRingColor: colors.focus,
+            bg: colors.input,
+            color: colors.text,
+            borderColor: colors.borderStrong,
+            borderRadius: "8px",
+            _placeholder: { color: colors.textSubtle },
+          },
+        },
+        textarea: {
+          base: {
+            focusRingColor: colors.focus,
+            bg: colors.input,
+            color: colors.text,
+            borderColor: colors.borderStrong,
+            borderRadius: "8px",
+            width: "full",
+            padding: "11px 12px",
+            resize: "vertical",
+            _placeholder: { color: colors.textSubtle },
+          },
+        },
       },
     },
   }),

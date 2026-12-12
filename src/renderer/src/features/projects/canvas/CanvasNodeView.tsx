@@ -75,14 +75,14 @@ export default function CanvasNodeView({
             flex="1"
             minHeight="0"
             disabled={editing.disabled}
-            color={`${model.textColor ?? colors.text} !important`}
+            color={model.textColor ?? colors.text}
             _placeholder={{ color: model.textColor ?? colors.textMuted }}
             _focusVisible={{ outline: `2px solid ${colors.accent}` }}
-            resize="none !important"
-            border="0 !important"
-            borderRadius="0 !important"
-            p="0 !important"
-            bg="transparent !important"
+            resize="none"
+            border="0"
+            borderRadius="0"
+            p="0"
+            bg="transparent"
             colorScheme="light"
             onChange={(event) => {
               updateNodeData(id, {

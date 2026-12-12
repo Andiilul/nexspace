@@ -227,10 +227,8 @@ export default function ProjectOverviewPage() {
                     lineHeight="1.8"
                     maxHeight="112px"
                     overflow="hidden"
+                    display="flex" flexDirection="column" gap="8px"
                     css={{
-                      display: "flex",
-                      flexDirection: "column",
-                      gap: "8px",
                       "& ul": { listStyleType: "disc", paddingLeft: "20px" },
                       "& ol": { listStyleType: "decimal", paddingLeft: "20px" },
                       "& strong": { color: colors.text },

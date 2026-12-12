@@ -53,7 +53,7 @@ function ProjectDetailContent({ projectID }: { projectID: string }) {
 
   if (!details) {
     return (
-      <Box>
+      <Box height="full">
         <Text mb="4">Project tidak ditemukan.</Text>
         <Link to="/projects">← Projects</Link>
       </Box>
@@ -62,7 +62,7 @@ function ProjectDetailContent({ projectID }: { projectID: string }) {
 
   return (
     <ProjectFormsProvider details={details} refresh={refresh}>
-      <Box>
+      <Box height="full">
         <ProjectNoteReminder
           canvasGuard={canvasGuard}
           projectID={projectID}

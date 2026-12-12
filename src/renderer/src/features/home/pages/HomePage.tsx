@@ -1,3 +1,6 @@
+import { colors } from "../../../../../shared/palette";
+import "../../../hero.css";
+import { Box } from "@chakra-ui/react";
 import GitHubPanel from "../../github/components/GitHubPanel";
 import { Link, useNavigate } from "react-router";
 import { useWorkspace } from "../../../app/workspace";
@@ -42,7 +45,17 @@ export default function HomePage() {
           <span className="art-caption">A UNIVERSE OF POSSIBILITIES</span>
         </div>
       </section>
-      <div className="stats-grid">
+      <Box
+        display="grid"
+        gridTemplateColumns="repeat(3, 1fr)"
+        gap={{
+          base: "8px",
+          sm: "8px",
+          md: "14px",
+          lg: "14px",
+        }}
+        marginBottom="32px"
+      >
         {[
           {
             label: "Total projects",
@@ -63,24 +76,103 @@ export default function HomePage() {
             icon: "✓",
           },
         ].map((stat) => (
-          <section className="stat-card" key={stat.label}>
-            <div>
+          <Box
+            as="section"
+            key={stat.label}
+            background={colors.surface}
+            border="1px solid var(--nexspace-border)"
+            borderRadius="10px"
+            padding={{
+              base: "13px 10px",
+              sm: "13px 10px",
+              md: "18px 21px",
+              lg: "18px 21px",
+            }}
+          >
+            <Box
+              display="flex"
+              justifyContent="space-between"
+              fontSize={{
+                base: "10px",
+                sm: "10px",
+                md: "11px",
+                lg: "11px",
+              }}
+              color={colors.textMuted}
+            >
               <span>{stat.label}</span>
-              <span className="stat-icon">{stat.icon}</span>
-            </div>
-            <strong>{String(stat.value).padStart(2, "0")}</strong>
-            <p>{stat.detail}</p>
-          </section>
+              <Box as="span" color={colors.textAccent}>
+                {stat.icon}
+              </Box>
+            </Box>
+            <Box
+              as="strong"
+              display="block"
+              fontSize="29px"
+              letterSpacing="-1px"
+              fontWeight="500"
+              margin="10px 0 5px"
+            >
+              {String(stat.value).padStart(2, "0")}
+            </Box>
+            <Box
+              as="p"
+              fontSize={{
+                base: "9px",
+                sm: "9px",
+                md: "10px",
+                lg: "10px",
+              }}
+              color={colors.textMuted}
+            >
+              {stat.detail}
+            </Box>
+          </Box>
         ))}
-      </div>
+      </Box>
       <GitHubPanel overview />
-      <div className="section-heading">
-        <h2>
-          Your Recent Ptrojects <span className="count">{projects.length}</span>
-        </h2>
-        <Link to="/projects">View all projects ↗</Link>
-      </div>
-      <div className="project-grid">
+      <Box
+        display="flex"
+        justifyContent="space-between"
+        alignItems="center"
+        marginBottom="17px"
+      >
+        <Box
+          as="h2"
+          margin="0"
+          fontSize="16px"
+          fontWeight="600"
+          letterSpacing="-0.3px"
+        >
+          Your Recent Ptrojects{" "}
+          <Box
+            as="span"
+            display="inline-block"
+            fontSize="10px"
+            background={colors.surfaceHover}
+            color={colors.textAccent}
+            padding="2px 7px"
+            borderRadius="5px"
+            marginLeft="7px"
+            verticalAlign="middle"
+          >
+            {projects.length}
+          </Box>
+        </Box>
+        <Box asChild fontSize="10px" color={colors.textAccent}>
+          <Link to="/projects">View all projects ↗</Link>
+        </Box>
+      </Box>
+      <Box
+        display="grid"
+        gridTemplateColumns={{
+          base: "1fr",
+          sm: "1fr",
+          md: "repeat(2, minmax(0, 1fr))",
+          lg: "repeat(2, minmax(0, 1fr))",
+        }}
+        gap="16px"
+      >
         {projects.slice(0, 2).map((project) => (
           <ProjectCard
             key={project.id}
@@ -88,7 +180,7 @@ export default function HomePage() {
             onOpen={() => navigate(`/projects?project=${project.id}`)}
           />
         ))}
-      </div>
+      </Box>
     </>
   );
 }

@@ -16,7 +16,8 @@ D:.
 |       |   App.tsx
 |       |   env.d.ts
 |       |   main.tsx
-|       |   styles.css
+|       |   global.css
+|       |   hero.css
 |       |   
 |       +---app
 |       |       router.tsx

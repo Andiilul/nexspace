@@ -1,11 +1,11 @@
+import { colors } from "../../../../../shared/palette";
 import { NSPDropdown } from "../../../components/ui/NSPDropdown";
 import { useState } from "react";
 import { useNavigate, useSearchParams } from "react-router";
-import { Button, Dialog, Input, Portal } from "@chakra-ui/react";
+import { Button, Dialog, Input, Portal, Box, Textarea } from "@chakra-ui/react";
 import { useWorkspace, type Project } from "../../../app/workspace";
 import PageHeading from "../../../components/ui/PageHeading";
 import ProjectCard from "../components/ProjectCard";
-
 export default function ProjectsPage() {
   const { projects, setProjects } = useWorkspace();
   const [params, setParams] = useSearchParams();
@@ -44,13 +44,36 @@ export default function ProjectsPage() {
         title="Projects"
         description="A home for everything you’re working on."
         action={
-          <Button onClick={() => setParams({ new: "1" })}>
+          <Button
+            onClick={() =>
+              setParams({
+                new: "1",
+              })
+            }
+          >
             ＋ New project
           </Button>
         }
       />
-      <div className="project-toolbar">
-        <div className="filter-tabs" aria-label="Filter projects">
+      <Box
+        display="flex"
+        alignItems="center"
+        justifyContent="space-between"
+        gap="15px"
+        borderBottom="1px solid var(--nexspace-border-muted)"
+        paddingBottom="18px"
+        flexWrap={{
+          base: "wrap",
+          sm: "wrap",
+          md: "wrap",
+        }}
+      >
+        <Box
+          aria-label="Filter projects"
+          display="flex"
+          gap="3px"
+          flexWrap="wrap"
+        >
           {[
             "All projects",
             "In progress",
@@ -59,41 +82,84 @@ export default function ProjectsPage() {
             "Approved",
             "Archived",
           ].map((tab) => (
-            <button
+            <Box
+              as="button"
               key={tab}
               aria-pressed={filter === tab}
-              className={filter === tab ? "selected" : ""}
               onClick={() => setFilter(tab)}
+              border="0"
+              padding="8px 10px"
+              background={
+                filter === tab ? colors.surfaceSelected : "transparent"
+              }
+              color={filter === tab ? colors.accent : colors.textMuted}
+              fontSize="11px"
+              borderRadius="6px"
+              _hover={{
+                color: colors.textAccent,
+              }}
             >
               {tab}
-            </button>
+            </Box>
           ))}
-        </div>
+        </Box>
         <Input
-          className="search-input"
           aria-label="Search projects"
           placeholder="Search projects…"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
+          maxWidth={{
+            base: "none",
+            sm: "none",
+            md: "none",
+            lg: "200px",
+          }}
+          fontSize="11px"
+          height="35px"
         />
-      </div>
-      <p className="results-count">
+      </Box>
+      <Box as="p" fontSize="10px" color={colors.textMuted} margin="22px 0 16px">
         {filtered.length} projects in your workspace
-      </p>
-      <div className="project-grid">
+      </Box>
+      <Box
+        display="grid"
+        gridTemplateColumns={{
+          base: "1fr",
+          sm: "1fr",
+          md: "repeat(2, minmax(0, 1fr))",
+          lg: "repeat(2, minmax(0, 1fr))",
+        }}
+        gap="16px"
+      >
         {filtered.map((project) => (
           <ProjectCard
             key={project.id}
             project={project}
-            onOpen={() => setParams({ project: project.id })}
+            onOpen={() =>
+              setParams({
+                project: project.id,
+              })
+            }
           />
         ))}
-      </div>
+      </Box>
       {!filtered.length && (
-        <div className="empty-state">
-          <span>⌕</span>
-          <h2>No projects found</h2>
-          <p>Try another search or create something new.</p>
+        <Box textAlign="center" padding="45px" color={colors.textMuted}>
+          <Box as="span" fontSize="40px">
+            ⌕
+          </Box>
+          <Box
+            as="h2"
+            margin="8px"
+            fontSize="18px"
+            fontWeight="600"
+            letterSpacing="-0.3px"
+          >
+            No projects found
+          </Box>
+          <Box as="p" fontSize="12px" marginBottom="20px">
+            Try another search or create something new.
+          </Box>
           <Button
             variant="outline"
             onClick={() => {
@@ -103,11 +169,17 @@ export default function ProjectsPage() {
           >
             Clear filters
           </Button>
-        </div>
+        </Box>
       )}
-      <div className="subtle-note">
+      <Box
+        textAlign="center"
+        fontSize="10px"
+        lineHeight="1.7"
+        color={colors.textMuted}
+        margin="28px 0 0"
+      >
         ✧ A place for side projects, big plans, and everything in between.
-      </div>
+      </Box>
       <Dialog.Root
         open={creating || !!selected}
         onOpenChange={({ open }) => {
@@ -117,28 +189,65 @@ export default function ProjectsPage() {
       >
         <Portal>
           <Dialog.Backdrop
-            className="dialog-backdrop"
             backdropFilter="blur(6px)"
+            background={colors.overlay}
           />
           <Dialog.Positioner>
-            <Dialog.Content className="mock-dialog">
+            <Dialog.Content
+              background={colors.surfaceRaised}
+              color={colors.text}
+              border="1px solid var(--nexspace-border-accent)"
+              borderRadius="15px"
+              padding="32px"
+              width="460px"
+              maxWidth="calc(100vw - 48px)"
+              boxShadow="0 25px 100px var(--nexspace-shadow)"
+            >
               <Dialog.CloseTrigger asChild>
-                <button className="close-dialog" aria-label="Close dialog">
+                <Box
+                  as="button"
+                  aria-label="Close dialog"
+                  position="absolute"
+                  right="16px"
+                  top="12px"
+                  border="0"
+                  background="none"
+                  fontSize="25px"
+                  color={colors.textAccent}
+                >
                   ×
-                </button>
+                </Box>
               </Dialog.CloseTrigger>
-              <p className="eyebrow">
+              <Box
+                as="p"
+                fontSize="9px"
+                letterSpacing="2px"
+                fontWeight="600"
+                color={colors.textAccent}
+                marginBottom="10px"
+              >
                 {creating ? "SOMETHING NEW" : "PROJECT PREVIEW"}
-              </p>
-              <Dialog.Title>
+              </Box>
+              <Dialog.Title fontSize="23px" overflowWrap="anywhere">
                 {creating ? "Create a project" : selected?.name}
               </Dialog.Title>
               {creating ? (
                 <form onSubmit={create}>
-                  <Dialog.Description className="muted">
+                  <Dialog.Description
+                    color={colors.textMuted}
+                    fontSize="12px"
+                    lineHeight="1.8"
+                    marginTop="9px"
+                  >
                     Give your next idea a place to grow.
                   </Dialog.Description>
-                  <label className="field-label">
+                  <Box
+                    as="label"
+                    display="block"
+                    fontSize="11px"
+                    color={colors.textSecondary}
+                    marginTop="22px"
+                  >
                     Project name
                     <Input
                       required
@@ -147,35 +256,63 @@ export default function ProjectsPage() {
                       onChange={(e) => setName(e.target.value)}
                       placeholder="My next big idea"
                     />
-                  </label>
-                  <label className="field-label">
+                  </Box>
+                  <Box
+                    as="label"
+                    display="block"
+                    fontSize="11px"
+                    color={colors.textSecondary}
+                    marginTop="22px"
+                  >
                     Description
-                    <textarea
+                    <Textarea
                       maxLength={250}
                       value={description}
                       onChange={(e) => setDescription(e.target.value)}
                       placeholder="What are you working on?"
+                      display="block"
+                      marginTop="9px"
+                      fontSize="12px"
                     />
-                  </label>
-                  <div className="form-actions">
+                  </Box>
+                  <Box
+                    display="flex"
+                    justifyContent="flex-end"
+                    alignItems="center"
+                    gap="12px"
+                    marginTop="23px"
+                  >
                     <Button variant="outline" onClick={() => setParams({})}>
                       Cancel
                     </Button>
                     <Button type="submit" disabled={!name.trim()}>
                       Create project
                     </Button>
-                  </div>
+                  </Box>
                 </form>
               ) : (
                 selected && (
                   <>
-                    <Dialog.Description className="muted">
+                    <Dialog.Description
+                      color={colors.textMuted}
+                      fontSize="12px"
+                      lineHeight="1.8"
+                      marginTop="9px"
+                    >
                       {selected.description}
                     </Dialog.Description>
-                    <label className="field-label">
+                    <Box
+                      as="label"
+                      display="block"
+                      fontSize="11px"
+                      color={colors.textSecondary}
+                      marginTop="22px"
+                    >
                       Status
                       <NSPDropdown
-                        rootProps={{ mt: "2" }}
+                        rootProps={{
+                          mt: "2",
+                        }}
                         value={selected.status}
                         onChange={(e) =>
                           setProjects(
@@ -200,8 +337,14 @@ export default function ProjectsPage() {
                           <option key={s}>{s}</option>
                         ))}
                       </NSPDropdown>
-                    </label>
-                    <div className="form-actions">
+                    </Box>
+                    <Box
+                      display="flex"
+                      justifyContent="flex-end"
+                      alignItems="center"
+                      gap="12px"
+                      marginTop="23px"
+                    >
                       <Button
                         onClick={() =>
                           navigate(`/projects/${selected.id}/overview`)
@@ -209,10 +352,17 @@ export default function ProjectsPage() {
                       >
                         Open Project →
                       </Button>
-                    </div>
-                    <p className="subtle-note">
+                    </Box>
+                    <Box
+                      as="p"
+                      textAlign="center"
+                      fontSize="10px"
+                      lineHeight="1.7"
+                      color={colors.textMuted}
+                      margin="28px 0 0"
+                    >
                       Buka planning, catatan, dan directory project.
-                    </p>
+                    </Box>
                   </>
                 )
               )}

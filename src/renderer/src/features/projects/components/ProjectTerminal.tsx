@@ -60,7 +60,7 @@ export default function ProjectTerminal({
     setMinimized(false);
   }, [reopenSignal]);
   useLayoutEffect(() => {
-    const shellElement = document.querySelector(".main-shell");
+    const shellElement = document.querySelector("[data-main-shell]");
     const update = () => {
       const rect = shellElement?.getBoundingClientRect();
       const viewportWidth = document.documentElement.clientWidth;
