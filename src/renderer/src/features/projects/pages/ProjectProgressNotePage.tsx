@@ -1,3 +1,5 @@
+import NotesForm from '../components/notesForm';
+import type { ProjectNote } from '../../../../../shared/types/project';
 
 import {
 	Box,
@@ -38,15 +40,17 @@ const formatShortDate = (date: string) =>
 	}).format(new Date(`${date}T12:00:00`));
 
 export default function ProjectProgressNotePage() {
-  const { details, createNote } = useProjectDetails();
+  const { details, createNote, refresh } = useProjectDetails();
+  const [editing, setEditing] = useState<ProjectNote | null>(null);
   const notes = [...details.notes].sort((a, b) => b.createdAt.localeCompare(a.createdAt) || a.noteID.localeCompare(b.noteID)).map((note) => ({ id: note.noteID, date: note.createdAt.slice(0, 10), title: note.title, content: <RichText content={note.content} /> }));
   return <Stack gap="5">
+    {editing && <NotesForm open projectID={details.project.projectID} note={editing} onCancel={() => setEditing(null)} onSaved={() => { setEditing(null); void refresh(); }} />}
     <NSPButton alignSelf="flex-end" size="sm" onClick={createNote}>+ Create note</NSPButton>
-    {notes.length ? <ProgressNotesView key={details.project.projectID} notes={notes} /> : <Text color={colors.textMuted}>Belum ada Progress Notes pada project ini.</Text>}
+    {notes.length ? <ProgressNotesView key={details.project.projectID} notes={notes} onEdit={(id) => setEditing(details.notes.find((note) => note.noteID === id) ?? null)} /> : <Text color={colors.textMuted}>Belum ada Progress Notes pada project ini.</Text>}
   </Stack>;
 }
 
-function ProgressNotesView({ notes }: { notes: ProgressNotePreview[] }) {
+function ProgressNotesView({ notes, onEdit }: { notes: ProgressNotePreview[]; onEdit: (id: string) => void }) {
 	const [viewMode, setViewMode] = useState<ViewMode>("all");
 	const [activeId, setActiveId] = useState(notes[0]?.id ?? "");
 
@@ -435,6 +439,7 @@ function ProgressNotesView({ notes }: { notes: ProgressNotePreview[] }) {
 											{formatDate(note.date)}
 										</time>
 									</Text>
+                  <NSPButton size="xs" variant="ghost" marginLeft="auto" aria-label={`Edit note ${note.title}`} onClick={() => onEdit(note.id)}>Edit</NSPButton>
 								</HStack>
 
 								<Heading

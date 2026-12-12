@@ -3,11 +3,11 @@ import { EditorContent, useEditor, useEditorState } from '@tiptap/react';
 import StarterKit from '@tiptap/starter-kit';
 import { colors } from '../../../../shared/palette';
 
-export default function NSPRichTextEditor({ onChange, disabled = false }: {
-  onChange: (content: string) => void; disabled?: boolean;
+export default function NSPRichTextEditor({ onChange, disabled = false, initialContent }: {
+  onChange: (content: string) => void; disabled?: boolean; initialContent?: string;
 }) {
   const editor = useEditor({ extensions: [StarterKit.configure({ heading: { levels: [1, 2, 3] }, link: false, underline: false })],
-    content: { type: 'doc', content: [{ type: 'paragraph' }] }, editable: !disabled,
+    content: initialContent ? JSON.parse(initialContent) : { type: 'doc', content: [{ type: 'paragraph' }] }, editable: !disabled,
     editorProps: { attributes: { role: 'textbox', 'aria-label': 'Note content', 'aria-multiline': 'true', 'data-selectable': '' } },
     onUpdate: ({ editor }) => onChange(JSON.stringify(editor.getJSON())),
   });

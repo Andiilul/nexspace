@@ -30,7 +30,7 @@ Ruang kerja desktop personal untuk mengumpulkan project lokal, merencanakan peke
 - **Projects** — membuat, mencari, memfilter, dan membuka project.
 - **Navigasi project** — Overview, Planning, dan Directory dalam sidebar khusus project.
 - **Roadmap & Kanban** — contoh interaktif untuk melihat milestone, mengubah status task, dan mengikuti progress.
-- **Settings** — pilihan palette Midnight, preview warna utama, dan tampilan ringkas.
+- **Settings** — palette Forest, Midnight, Lavender, Rose, dan Light, preview warna utama, dan tampilan ringkas.
 - **Profile** — nama dan informasi profil yang disimpan di perangkat.
 - **Kontrol jendela** — minimize, maximize, close, dan fullscreen melalui tombol atau F11.
 - **Navigasi keyboard** — Tab dan Shift+Tab dengan indikator fokus.
@@ -118,7 +118,7 @@ A personal desktop workspace for bringing local projects, plans, and progress to
 - **Projects** — create, search, filter, and open projects.
 - **Project navigation** — Overview, Planning, and Directory in a project sidebar.
 - **Roadmap & Kanban** — interactive examples for exploring milestones, updating task status, and following progress.
-- **Settings** — the Midnight palette, a preview of its main colors, and a compact layout option.
+- **Settings** — Forest, Midnight, Lavender, Rose, and Light palettes, a preview of their main colors, and a compact layout option.
 - **Profile** — your name and profile information, stored on your device.
 - **Window controls** — minimize, maximize, close, and fullscreen using a button or F11.
 - **Keyboard navigation** — Tab and Shift+Tab with visible focus indicators.

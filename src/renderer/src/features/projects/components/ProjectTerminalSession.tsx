@@ -29,6 +29,17 @@ export default function ProjectTerminalSession({ project, shell, tabID, active }
     const fit = new FitAddon();
     terminal.loadAddon(fit);
     terminal.open(container.current);
+    const updateTheme = () => {
+      const style = getComputedStyle(document.documentElement);
+      terminal.options.theme = {
+        background: style.getPropertyValue('--nexspace-canvas').trim() || palette.canvas,
+        foreground: style.getPropertyValue('--nexspace-text').trim() || palette.text,
+        cursor: style.getPropertyValue('--nexspace-accent').trim() || palette.accent,
+      };
+    };
+    updateTheme();
+    const themeObserver = new MutationObserver(updateTheme);
+    themeObserver.observe(document.documentElement, { attributes: true, attributeFilter: ['data-palette', 'data-theme-mode'] });
     fit.fit();
     setError(''); setStatus('Starting…');
     function receive(event: TerminalEvent) {
@@ -70,7 +81,7 @@ export default function ProjectTerminalSession({ project, shell, tabID, active }
     });
     return () => {
       disposed = true;
-      unsubscribe(); observer.disconnect(); input.dispose(); terminal.dispose();
+      unsubscribe(); themeObserver.disconnect(); observer.disconnect(); input.dispose(); terminal.dispose();
       if (sessionID) void window.nexspace.terminal.close(sessionID).catch(() => {});
     };
   }, [project.projectID, project.localdir, retry, shell, tabID]);

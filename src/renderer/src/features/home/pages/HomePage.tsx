@@ -1,3 +1,4 @@
+import GitHubPanel from "../../github/components/GitHubPanel";
 import { Link, useNavigate } from "react-router";
 import { useWorkspace } from "../../../app/workspace";
 import PageHeading from "../../../components/ui/PageHeading";
@@ -72,6 +73,7 @@ export default function HomePage() {
 					</section>
 				))}
 			</div>
+			<GitHubPanel overview />
 			<div className="section-heading">
 				<h2>
 					Your Recent Ptrojects <span className="count">{projects.length}</span>

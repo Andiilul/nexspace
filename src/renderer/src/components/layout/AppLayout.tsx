@@ -1,9 +1,10 @@
 import { NavLink, Outlet, useLocation, useMatch } from "react-router";
+import { FiGithub } from 'react-icons/fi';
 import ProjectSidebar from "../../features/projects/components/ProjectSidebar";
 import { useWorkspace } from "../../app/workspace";
 import TitleBar from "./TitleBar";
 import { Box, Drawer, Image, Portal, Text } from "@chakra-ui/react";
-import { useEffect, useState } from "react";
+import { useEffect, useLayoutEffect, useState } from "react";
 import logo from "../../../../../images/logo/Logo Icon Only.svg";
 import { NSPButton } from "../ui/NSPButton";
 import { colors } from "../../../../shared/palette";
@@ -11,15 +12,20 @@ import { colors } from "../../../../shared/palette";
 const links = [
 	{ to: "/", label: "Home", icon: "⌂" },
 	{ to: "/projects", label: "Projects", icon: "▦" },
+	{ to: "/github", label: "My GitHub", icon: <FiGithub /> },
 	{ to: "/settings", label: "Settings", icon: "⚙" },
 	{ to: "/profile", label: "Profile", icon: "◉" },
 ];
 export default function AppLayout() {
-	const { profile, preferences } = useWorkspace();
+	const { profile } = useWorkspace();
 	const location = useLocation();
+  useLayoutEffect(() => {
+    window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+  }, [location.pathname]);
 	const projectMatch = useMatch("/projects/:projectId/*");
 	const [projectMenuOpen, setProjectMenuOpen] = useState(false);
   const [projectSidebarCollapsed, setProjectSidebarCollapsed] = useState(false);
+  const canvasPage = Boolean(projectMatch) && location.pathname.endsWith('/planning/canvas');
   const compactProjectSidebar = Boolean(projectMatch) && projectSidebarCollapsed;
 	useEffect(() => { setProjectMenuOpen(false); }, [location.pathname]);
 	useEffect(() => {
@@ -37,7 +43,7 @@ export default function AppLayout() {
 	return (
 		<div>
 			<TitleBar />
-			<Box className={`app-shell ${projectMatch ? "project-workspace" : ""} ${preferences.compact ? "compact" : ""}`}
+			<Box className={`app-shell ${canvasPage ? "canvas-workspace" : ""} ${projectMatch ? "project-workspace" : ""}`}
           css={compactProjectSidebar ? {
             "@media (min-width: 761px)": {
               "& > .sidebar": { width: "80px", paddingInline: "10px" },

@@ -1,3 +1,4 @@
+import { colors } from '../../../../shared/palette';
 import { NativeSelect, type NativeSelectFieldProps, type NativeSelectRootProps } from '@chakra-ui/react';
 import { forwardRef } from 'react';
 
@@ -19,6 +20,7 @@ export const NSPDropdown = forwardRef<HTMLSelectElement, NSPDropdownProps>(funct
 ) {
   return <NativeSelect.Root size={size} width={width} minWidth="0" flexShrink={flexShrink} disabled={disabled} {...rootProps}>
     <NativeSelect.Field ref={ref} {...sizes[size]} py="0" ps="3" pe="8"
+      bg={colors.input} color={colors.text} css={{ "& option, & optgroup": { background: colors.input, color: colors.text } }}
       lineHeight="normal" textOverflow="ellipsis" whiteSpace="nowrap" {...props}>
       {children}
     </NativeSelect.Field>

@@ -33,10 +33,11 @@ export interface DatabaseSchema {
     status: Generated<ProjectTask['status']>
   }
   ProjectNotes: ProjectNote
-  ProjectCanvas: Omit<ProjectCanvas, 'nodes' | 'edges' | 'viewport' | 'schemaVersion'> & {
+  ProjectCanvas: Omit<ProjectCanvas, 'nodes' | 'edges' | 'viewport' | 'schemaVersion' | 'background'> & {
     nodes: Generated<string>
     edges: Generated<string>
     viewport: Generated<string>
+    background: Generated<string>
     schemaVersion: Generated<number>
   }
 }

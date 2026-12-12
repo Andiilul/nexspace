@@ -96,7 +96,7 @@ export default function ProjectDirectoryPage() {
       <Button size="sm" variant="outline" loading={choosing} onClick={() => void choose()}><Icon as={FiLink} />{project.localdir ? 'Ganti folder' : 'Hubungkan folder'}</Button>
     </Flex>
     {project.localdir && <Text data-selectable fontSize="xs" color={colors.textMuted} overflowWrap="anywhere">{project.localdir}</Text>}
-    {actionError && <Text role="alert" color={colors.warning}>{actionError}</Text>}
+    {actionError && <Text role="alert" color={colors.error}>{actionError}</Text>}
     {loading ? <Text role="status">Membaca folder…</Text> : error ? <Stack gap="3">
       <Text role="alert">{error}</Text>
       <Flex gap="2" wrap="wrap"><Button size="sm" onClick={() => setRetry((value) => value + 1)}>Coba lagi</Button>

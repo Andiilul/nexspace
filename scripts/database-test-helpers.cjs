@@ -7,9 +7,10 @@ const initialSchema = fs.readFileSync(path.join(directory, 'migrations/001-initi
 const taskStatusSchema = fs.readFileSync(path.join(directory, 'migrations/002-task-status.sql'), 'utf8')
 const milestoneOrderSchema = fs.readFileSync(path.join(directory, 'migrations/003-milestone-order.sql'), 'utf8')
 const taskOrderSchema = fs.readFileSync(path.join(directory, 'migrations/004-task-order.sql'), 'utf8')
+const singleCanvasSchema = fs.readFileSync(path.join(directory, 'migrations/005-single-canvas.sql'), 'utf8')
 const source = stripTypeScriptTypes(fs.readFileSync(path.join(directory, 'migrate.ts'), 'utf8'))
   .replace(/^import .+ from '.+\?raw'\s*$/gm, '')
   .replace('export function migrateDatabase', 'function migrateDatabase')
-const migrateDatabase = new Function('initialSchema', 'taskStatusSchema', 'milestoneOrderSchema', 'taskOrderSchema', `${source}\nreturn migrateDatabase;`)(initialSchema, taskStatusSchema, milestoneOrderSchema, taskOrderSchema)
+const migrateDatabase = new Function('initialSchema', 'taskStatusSchema', 'milestoneOrderSchema', 'taskOrderSchema', 'singleCanvasSchema', `${source}\nreturn migrateDatabase;`)(initialSchema, taskStatusSchema, milestoneOrderSchema, taskOrderSchema, singleCanvasSchema)
 
 module.exports = { migrateDatabase, initialSchema }

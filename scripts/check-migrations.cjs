@@ -20,8 +20,11 @@ try {
   }
   db.exec(`INSERT INTO ProjectCanvas(canvasID,projectID,name,nodes,createdAt,updatedAt)
     VALUES('c','p','Canvas','[{"type":"task","taskID":"backlog-done"}]','','')`)
+  db.exec("INSERT INTO ProjectCanvas(canvasID,projectID,name,createdAt,updatedAt) VALUES('older','p','Archived board','','')")
   migrateDatabase(db)
-  assert.equal(db.prepare('PRAGMA user_version').get().user_version, 4)
+  assert.equal(db.prepare('SELECT COUNT(*) AS n FROM ProjectCanvas WHERE projectID=?').get('p').n, 1)
+  assert.equal(db.prepare('SELECT COUNT(*) AS n FROM ProjectCanvasArchive WHERE projectID=?').get('p').n, 2)
+  assert.equal(db.prepare('PRAGMA user_version').get().user_version, 5)
   assert.ok(db.prepare('PRAGMA table_info(ProjectTask)').all().some((column) => column.name === 'order'))
   for (const status of ['backlog', 'todo', 'doing', 'done']) {
     const rows = db.prepare('SELECT "order" FROM ProjectTask WHERE projectID=? AND status=? ORDER BY "order"').all('p', status)

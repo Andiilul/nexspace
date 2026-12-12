@@ -1,3 +1,5 @@
+import { FiEdit2 } from 'react-icons/fi';
+import { useProjectForms } from './ProjectFormsProvider';
 import {
 	Badge,
 	Box,
@@ -40,8 +42,8 @@ const statusUI = {
 	},
 	todo: {
 		label: "Todo",
-		color: colors.blue,
-		bg: colors.blueSoft,
+		color: colors.neutral,
+		bg: colors.neutralSoft,
 		icon: HiOutlinePlus,
 	},
 	doing: {
@@ -52,8 +54,8 @@ const statusUI = {
 	},
 	done: {
 		label: "Done",
-		color: colors.accent,
-		bg: colors.accentSoft,
+		color: colors.success,
+		bg: colors.successSoft,
 		icon: HiCheck,
 	},
 } satisfies Record<
@@ -148,6 +150,7 @@ export function ProjectTaskList({
 	showView = true,
 	highlighted = false,
 }: ProjectTaskListProps) {
+	const forms = useProjectForms();
 	const [pending, setPending] = useState(false);
 	const [error, setError] = useState("");
 	const busy = useRef(false);
@@ -240,6 +243,7 @@ export function ProjectTaskList({
 					)}
 				</Stack>
 				<Flex gap="2" align="center" flexShrink="0" direction={{ base: "column", sm: "row" }}>
+          {forms && <Button variant="ghost" size="xs" aria-label={`Edit task ${task.name}`} title="Edit task" disabled={saving || pending} onClick={() => forms.task(task)}><FiEdit2 /></Button>}
 					{showView && <Button asChild variant="ghost" size="xs" color={colors.textMuted}>
 						<Link to={`/projects/${encodeURIComponent(task.projectID)}/tasks?task=${encodeURIComponent(task.taskID)}`}
 							aria-label={`View task ${task.name}`}>View ↗</Link>

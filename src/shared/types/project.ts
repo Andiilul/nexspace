@@ -56,6 +56,7 @@ export interface ProjectNote {
 	updatedAt: string;
 }
 export interface ProjectCanvas {
+  background: string;
 	canvasID: string;
 	projectID: string;
 	name: string;
@@ -115,13 +116,16 @@ export interface MoveTaskInput {
   beforeTaskID?: string | null;
 }
 export interface ProjectsApi {
-  notes: { create: (input: import('./notes').CreateNoteInput) => Promise<ProjectNote> };
+  notes: { create: (input: import('./notes').CreateNoteInput) => Promise<ProjectNote>; update: (projectID: string, noteID: string, input: import('./notes').UpdateNoteInput) => Promise<ProjectNote> };
   get: (projectID: string) => Promise<Project | null>;
   create: (input: CreateProjectInput) => Promise<Project>;
   update: (projectID: string, patch: UpdateProjectInput) => Promise<Project>;
   delete: (projectID: string) => Promise<void>;
   milestones: MilestonesApi;
   tasks: TasksApi;
+  getCanvas: (projectID: string) => Promise<ProjectCanvas>;
+  saveCanvasBackground: (projectID: string, canvasID: string, background: string) => Promise<void>;
+  saveCanvasViewport: (projectID: string, canvasID: string, viewport: import('./canvas').CanvasDocument['viewport']) => Promise<void>;
 	saveCanvas: (input: import('./canvas').SaveCanvasInput) => Promise<ProjectCanvas>;
 	list: (params?: FetchProjectsParams) => Promise<FetchProjectsResponse>;
 	details: (projectID: string) => Promise<ProjectDetails | null>;

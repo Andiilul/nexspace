@@ -27,7 +27,7 @@ A personal desktop workspace for bringing local projects, plans, and progress to
 - **Projects** — create, search, filter, and open projects.
 - **Project navigation** — Overview, Planning, and Directory in a project sidebar.
 - **Roadmap & Kanban** — interactive examples for exploring milestones, updating task status, and following progress.
-- **Settings** — the Midnight palette, a preview of its main colors, and a compact layout option.
+- **Settings** — Forest, Midnight, Lavender, Rose, and Light palettes, a preview of their main colors, and a compact layout option.
 - **Profile** — your name and profile information, stored on your device.
 - **Window controls** — minimize, maximize, close, and fullscreen using a button or F11.
 - **Keyboard navigation** — Tab and Shift+Tab with visible focus indicators.

@@ -1,3 +1,5 @@
+import ProjectSourceControlPage from "../features/projects/pages/ProjectSourceControlPage";
+import MyGitHubPage from '../features/github/pages/MyGitHubPage';
 import { createHashRouter, createRoutesFromElements, Navigate, Route, RouterProvider } from 'react-router'
 import AppLayout from '../components/layout/AppLayout'
 import HomePage from '../features/home/pages/HomePage'
@@ -15,6 +17,7 @@ import ProjectProgressNotePage from '../features/projects/pages/ProjectProgressN
 
 const router = createHashRouter(createRoutesFromElements(<Route element={<AppLayout />}>
     <Route index element={<HomePage />} />
+    <Route path="github" element={<MyGitHubPage />} />
     <Route path="projects" element={<ProjectsPage />} />
     <Route path="projects/:projectId" element={<ProjectDetailPage />}>
       <Route index element={<Navigate to="overview" replace />} />
@@ -24,6 +27,7 @@ const router = createHashRouter(createRoutesFromElements(<Route element={<AppLay
       <Route path="planning/roadmap" element={<ProjectRoadmapPage />} />
       <Route path="planning/kanban" element={<ProjectKanbanPage />} />
       <Route path="planning/canvas" element={<ProjectCanvasPage />} />
+      <Route path="source-control" element={<ProjectSourceControlPage />} />
       <Route path="directory" element={<ProjectDirectoryPage />} />
       <Route path="progress-notes" element={<ProjectProgressNotePage />} />
       <Route path="roadmap" element={<Navigate to="../planning/roadmap" replace />} />

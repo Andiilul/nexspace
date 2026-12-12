@@ -5,9 +5,12 @@ export type CanvasNode = {
   width: number
   height: number
   color: string | null
+  backgroundColor?: string | null
+  textColor?: string | null
 } & ({ type: 'note'; content: string } | { type: 'task'; taskID: string })
 
 export interface CanvasEdge {
+  textColor?: string | null
   edgeID: string
   sourceNodeID: string
   targetNodeID: string
@@ -43,7 +46,7 @@ export function validateCanvasDocument(value: unknown): asserts value is CanvasD
   const nodes = new Set<string>()
   for (const node of value.nodes) {
     if (!record(node) || !id(node.nodeID) || nodes.has(node.nodeID) || !finite(node.x) || !finite(node.y) ||
-      !finite(node.width) || !finite(node.height) || node.width <= 0 || node.height <= 0 || !color(node.color)) throw new Error('Node canvas tidak valid.')
+      !finite(node.width) || !finite(node.height) || node.width <= 0 || node.height <= 0 || !color(node.color) || (node.backgroundColor !== undefined && !color(node.backgroundColor)) || (node.textColor !== undefined && !color(node.textColor))) throw new Error('Node canvas tidak valid.')
     if (node.type === 'note') {
       if (typeof node.content !== 'string') throw new Error('Isi note tidak valid.')
       try { JSON.parse(node.content) } catch { throw new Error('Isi note harus berupa JSON rich text.') }
@@ -54,7 +57,7 @@ export function validateCanvasDocument(value: unknown): asserts value is CanvasD
   for (const edge of value.edges) {
     if (!record(edge) || !id(edge.edgeID) || edges.has(edge.edgeID) || !id(edge.sourceNodeID) || !id(edge.targetNodeID) ||
       !nodes.has(edge.sourceNodeID) || !nodes.has(edge.targetNodeID) || !color(edge.color) ||
-      !optionalText(edge.sourceHandle) || !optionalText(edge.targetHandle) || !optionalText(edge.label)) throw new Error('Arrow canvas tidak valid.')
+      (edge.textColor !== undefined && !color(edge.textColor)) || !optionalText(edge.sourceHandle) || !optionalText(edge.targetHandle) || !optionalText(edge.label)) throw new Error('Arrow canvas tidak valid.')
     edges.add(edge.edgeID)
   }
 }

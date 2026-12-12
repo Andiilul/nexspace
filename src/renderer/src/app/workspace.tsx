@@ -3,10 +3,11 @@ import {
 	useContext,
 	useState,
 	useEffect,
+  useLayoutEffect,
 	useCallback,
 	type ReactNode,
 } from "react";
-import type { PaletteId } from "../../../shared/palette";
+import { migrateAppearance, paletteVariables, type PaletteId, type ThemeMode } from "../../../shared/palette";
 
 export type Project = {
 	id: string;
@@ -18,9 +19,11 @@ export type Project = {
 };
 type Profile = { name: string; role: string; email: string; bio: string };
 type Preferences = {
-	compact: boolean;
-	notifications: boolean;
+	noteReminder: boolean;
+  defaultShell: import("../../../shared/types/terminal").TerminalShell;
 	palette?: PaletteId;
+  paletteVersion?: 3;
+  themeMode: ThemeMode;
 };
 const statusLabels = {
 	planning: "Planning",
@@ -41,11 +44,12 @@ function toDisplayProject(
 		color: "lime",
 	};
 }
-function useStored<T>(key: string, fallback: T) {
+function useStored<T>(key: string, fallback: T, migrate?: (value: T) => T) {
 	const [value, setValue] = useState<T>(() => {
 		try {
 			const saved = localStorage.getItem(key);
-			return saved ? (JSON.parse(saved) as T) : fallback;
+			const value = saved ? (JSON.parse(saved) as T) : fallback;
+      return migrate ? migrate(value) : value;
 		} catch {
 			return fallback;
 		}
@@ -116,7 +120,8 @@ function useWorkspaceState() {
 	});
 	const [preferences, setPreferences] = useStored<Preferences>(
 		"nexspace.mock.preferences",
-		{ compact: false, notifications: true, palette: "midnight" },
+		{ noteReminder: true, defaultShell: "powershell", palette: "forest", paletteVersion: 3, themeMode: "dark" },
+    (stored) => ({ ...stored, ...migrateAppearance(stored), noteReminder: stored.noteReminder !== false, defaultShell: stored.defaultShell === "cmd" ? "cmd" : "powershell" }),
 	);
 	return {
 		projects,
@@ -135,6 +140,17 @@ const Context = createContext<ReturnType<typeof useWorkspaceState> | null>(
 );
 export function WorkspaceProvider({ children }: { children: ReactNode }) {
 	const state = useWorkspaceState();
+  useLayoutEffect(() => {
+    const id = state.preferences.palette ?? 'forest';
+    const mode = state.preferences.themeMode;
+    const root = document.documentElement;
+    for (const [name, value] of Object.entries(paletteVariables(id, mode))) root.style.setProperty(name, value);
+    root.dataset.palette = id;
+    root.dataset.themeMode = mode;
+    root.style.colorScheme = mode;
+    root.classList.toggle('dark', mode === 'dark');
+    root.classList.toggle('light', mode === 'light');
+  }, [state.preferences.palette, state.preferences.themeMode]);
 	return (
 		<Context.Provider value={state}>
 			{state.projectsLoading ? (

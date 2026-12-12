@@ -1,3 +1,4 @@
+import { useWorkspace } from '../../../app/workspace';
 import { NSPDropdown } from '../../../components/ui/NSPDropdown';
 import { Box, Button, Flex, Icon, Portal, Stack, Text } from '@chakra-ui/react';
 import { useEffect, useLayoutEffect, useRef, useState, type PointerEvent } from 'react';
@@ -13,9 +14,10 @@ const label = (shell: TerminalShell) => shell === 'cmd' ? 'CMD' : 'PowerShell';
 export default function ProjectTerminal({ project, onClose, reopenSignal = 0 }: {
   project: Project; onClose: () => void; reopenSignal?: number;
 }) {
-  const [tabs, setTabs] = useState<TerminalTab[]>(() => [{ id: crypto.randomUUID(), shell: 'powershell', number: 1 }]);
+  const { preferences } = useWorkspace();
+  const [tabs, setTabs] = useState<TerminalTab[]>(() => [{ id: crypto.randomUUID(), shell: preferences.defaultShell, number: 1 }]);
   const [activeID, setActiveID] = useState(tabs[0].id);
-  const [shell, setShell] = useState<TerminalShell>('powershell');
+  const [shell, setShell] = useState<TerminalShell>(preferences.defaultShell);
   const [minimized, setMinimized] = useState(false);
   const [height, setHeight] = useState(340);
   const [bounds, setBounds] = useState({ left: 0, right: 0, maxHeight: Math.max(180, window.innerHeight - 80) });
@@ -24,6 +26,7 @@ export default function ProjectTerminal({ project, onClose, reopenSignal = 0 }: 
   const tabList = useRef<HTMLDivElement>(null);
   const clamp = (value: number) => Math.max(Math.min(180, bounds.maxHeight), Math.min(value, bounds.maxHeight));
 
+  useEffect(() => { setShell(preferences.defaultShell); }, [preferences.defaultShell]);
   useEffect(() => { setMinimized(false); }, [reopenSignal]);
   useLayoutEffect(() => {
     const shellElement = document.querySelector('.main-shell');

@@ -125,11 +125,10 @@ async function main() {
     assert.ok(await api.tasks.get(project.projectID, idea.taskID))
 
     // A failed canvas-reference cleanup rolls the task deletion back.
-    await query.insertInto('ProjectCanvas').values({ canvasID: 'invalid-canvas', projectID: project.projectID,
-      name: 'Invalid document', nodes: '[{"type":"unknown"}]', createdAt: '', updatedAt: '' }).execute()
+    await query.updateTable('ProjectCanvas').set({ nodes: '[{"type":"unknown"}]' }).where('canvasID', '=', 'canvas').execute()
     await assert.rejects(api.tasks.delete(project.projectID, idea.taskID))
     assert.ok(await api.tasks.get(project.projectID, idea.taskID))
-    await query.deleteFrom('ProjectCanvas').where('canvasID', '=', 'invalid-canvas').execute()
+    await query.updateTable('ProjectCanvas').set({ nodes: canvas.nodes }).where('canvasID', '=', 'canvas').execute()
     await api.tasks.create({ projectID: project.projectID, milestoneID: b.milestoneID, name: 'Cascade with milestone' })
 
     await query.insertInto('ProjectNotes').values({ noteID: 'note', projectID: project.projectID, title: 'Note', content: '{}', createdAt: '', updatedAt: '' }).execute()

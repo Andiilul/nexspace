@@ -1,3 +1,5 @@
+import { GitHubProvider } from "./features/github/github";
+import { GitHubPrototypeProvider } from "./features/github/prototype";
 import AppRouter from "./app/router";
 import { WorkspaceProvider } from "./app/workspace";
 import "./styles.css";
@@ -5,7 +7,7 @@ import "./styles.css";
 export default function App() {
 	return (
 		<WorkspaceProvider>
-			<AppRouter />
+			<GitHubProvider><GitHubPrototypeProvider><AppRouter /></GitHubPrototypeProvider></GitHubProvider>
 		</WorkspaceProvider>
 	);
 }

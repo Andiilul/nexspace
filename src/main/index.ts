@@ -1,3 +1,5 @@
+import { bindWindowControls, registerWindowControlsIpc } from './ipc/window-controls.ipc';
+import { registerGitHubIpc } from "./ipc/github.ipc";
 import { bindCloseGuard, registerCloseGuardIpc, requestQuitApproval } from "./ipc/close-guard.ipc";
 import { app, BrowserWindow, ipcMain, shell } from "electron";
 import { join } from "node:path";
@@ -9,10 +11,6 @@ import { registerTerminalIpc, closeAllTerminals } from "./ipc/terminal.ipc";
 import { registerDirectoryIpc } from "./ipc/directory.ipc";
 import { registerProjectsIpc } from "./ipc/projects.ipc";
 import { registerZoomIpc, bindWindowZoom } from "./ipc/zoom.ipc";
-
-ipcMain.handle("window:is-fullscreen", (event) => {
-	return BrowserWindow.fromWebContents(event.sender)?.isFullScreen() ?? false;
-});
 
 function createWindow(): void {
 	const window = new BrowserWindow({
@@ -35,26 +33,7 @@ function createWindow(): void {
 	});
 	bindWindowZoom(window);
   bindCloseGuard(window);
-	ipcMain.on("window:minimize", (event) => {
-		BrowserWindow.fromWebContents(event.sender)?.minimize();
-	});
-
-	ipcMain.on("window:maximize", (event) => {
-		const win = BrowserWindow.fromWebContents(event.sender);
-		if (!win) return;
-
-		win.isMaximized() ? win.unmaximize() : win.maximize();
-	});
-
-	ipcMain.on("window:close", (event) => {
-		BrowserWindow.fromWebContents(event.sender)?.close();
-	});
-	ipcMain.on("window:fullscreen", (event) => {
-		const win = BrowserWindow.fromWebContents(event.sender);
-		if (!win) return;
-
-		win.setFullScreen(!win.isFullScreen());
-	});
+  bindWindowControls(window);
 	ipcMain.handle("open-external", async (_event, url) => {
 		const parsed = new URL(url);
 
@@ -65,19 +44,6 @@ function createWindow(): void {
 		await shell.openExternal(parsed.href);
 	});
 
-	const sendFullscreenState = () => {
-		window.webContents.send("window:fullscreen-changed", window.isFullScreen());
-	};
-	window.on("enter-full-screen", sendFullscreenState);
-	window.on("leave-full-screen", sendFullscreenState);
-	window.webContents.on("before-input-event", (event, input) => {
-		if (input.key === "F11") {
-			event.preventDefault();
-			if (input.type === "keyDown" && !input.isAutoRepeat) {
-				window.setFullScreen(!window.isFullScreen());
-			}
-		}
-	});
 	window.once("ready-to-show", () => window.show());
 	if (!app.isPackaged) {
 		window.webContents.on("console-message", (details) => {
@@ -107,10 +73,12 @@ function createWindow(): void {
 app.whenReady().then(() => {
 	const database = initializeDatabase();
 	registerProjectsIpc();
+  registerGitHubIpc();
   registerCloseGuardIpc();
 	registerDirectoryIpc();
   registerTerminalIpc();
 	registerZoomIpc();
+  registerWindowControlsIpc();
 	if (!app.isPackaged && process.env.NEXSPACE_SEED === "1") {
 		console.log("[database:seed]", seedDatabase(database));
 	}

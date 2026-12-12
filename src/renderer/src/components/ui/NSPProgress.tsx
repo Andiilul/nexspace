@@ -20,9 +20,9 @@ export function NSPProgress({
   incomplete,
   showLegend = true,
   label = 'Task progress',
-  doneColor = colors.accent,
-  inProgressColor = colors.accentSoft,
-  incompleteColor = colors.accentContrast,
+  doneColor = colors.success,
+  inProgressColor = colors.warning,
+  incompleteColor = colors.neutralSoft,
   height = '14px',
   ...props
 }: NSPProgressProps) {

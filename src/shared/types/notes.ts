@@ -1,3 +1,4 @@
+export interface UpdateNoteInput { title: string; content: string }
 export interface CreateNoteInput { projectID: string; title: string; content: string }
 export interface RichTextNode {
   type: string;

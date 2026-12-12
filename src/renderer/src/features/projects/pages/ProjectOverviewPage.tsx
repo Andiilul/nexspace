@@ -1,3 +1,4 @@
+import SourceControlPanel from "../components/SourceControlPanel";
 import {
 	Box,
 	Flex,
@@ -122,6 +123,7 @@ export default function ProjectOverviewPage() {
 			</Stack>
 
 			<SectionLink to={`${base}/directory`}>Open directory</SectionLink>
+      <SourceControlPanel project={project} compact />
 
 			<Separator borderColor={colors.border} />
 

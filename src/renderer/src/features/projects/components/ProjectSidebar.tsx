@@ -2,7 +2,7 @@ import { Box, Button, Flex, Icon, Stack, Text } from "@chakra-ui/react";
 import { Link, NavLink } from "react-router";
 import { useId, useState } from "react";
 import type { IconType } from "react-icons";
-import { FiArrowLeft, FiCheckSquare, FiChevronDown, FiChevronLeft, FiChevronRight, FiColumns, FiEdit3, FiFolder, FiGrid, FiMap, FiPenTool } from "react-icons/fi";
+import { FiGitBranch, FiArrowLeft, FiCheckSquare, FiChevronDown, FiChevronLeft, FiChevronRight, FiColumns, FiEdit3, FiFolder, FiGrid, FiMap, FiPenTool } from "react-icons/fi";
 import { colors } from "../../../../../shared/palette";
 
 interface ProjectSidebarProps {
@@ -60,6 +60,7 @@ export default function ProjectSidebar({ projectId, collapsed = false, onToggleC
       </Flex>
       {item(`${base}/progress-notes`, "Progress Notes", FiEdit3)}
       {item(`${base}/directory`, "Directory", FiFolder)}
+      {item(`${base}/source-control`, "Source Control", FiGitBranch)}
     </Flex>
   </Stack>;
 }

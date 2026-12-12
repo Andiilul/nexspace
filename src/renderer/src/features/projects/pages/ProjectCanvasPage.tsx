@@ -1,12 +1,13 @@
+import CanvasObjectToolbar from '../components/CanvasObjectToolbar';
 import { NSPDropdown } from '../../../components/ui/NSPDropdown';
-import { Box, Button, Flex, Input, Stack, Text } from '@chakra-ui/react'
+import { Box, Button, Flex, Stack, Text } from '@chakra-ui/react'
 import {
   ReactFlow, ReactFlowProvider, Background, Controls, MarkerType,
   addEdge, useNodesState, useEdgesState,
   type Connection, type ReactFlowInstance,
 } from '@xyflow/react'
 import '@xyflow/react/dist/style.css'
-import { useMemo, useState } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { useProjectDetails } from './ProjectDetailPage'
 import type { ProjectCanvas } from '../../../../../shared/types/project'
 import { colors } from '../../../../../shared/palette'
@@ -17,35 +18,20 @@ const nodeTypes = { note: CanvasNodeView, task: CanvasNodeView }
 
 export default function ProjectCanvasPage() {
   const { details } = useProjectDetails()
-  const [selectedID, setSelectedID] = useState(details.canvases[0]?.canvasID ?? '')
-  const [draft, setDraft] = useState<ProjectCanvas | null>(null)
-  const canvas = details.canvases.find((item) => item.canvasID === selectedID) ?? draft
-  function createCanvas() {
-    const now = new Date().toISOString()
-    const item: ProjectCanvas = {
-      canvasID: crypto.randomUUID(), projectID: details.project.projectID, name: 'Untitled canvas',
-      nodes: '[]', edges: '[]', viewport: '{"x":0,"y":0,"zoom":1}', schemaVersion: 1,
-      createdAt: now, updatedAt: now,
-    }
-    setDraft(item); setSelectedID(item.canvasID)
-  }
-  return (
-    <Stack gap="4" minWidth="0">
-      [ UNDER DEVELOPMENT ]
-      <Flex gap="3" wrap="wrap" align="center">
-        <NSPDropdown width="240px" aria-label="Canvas" value={selectedID}
-            onChange={(event) => setSelectedID(event.target.value)}>
-            {!canvas && <option value="">Choose canvas</option>}
-            {details.canvases.map((item) => <option key={item.canvasID} value={item.canvasID}>{item.name}</option>)}
-            {draft && !details.canvases.some((item) => item.canvasID === draft.canvasID) &&
-              <option value={draft.canvasID}>{draft.name} (unsaved)</option>}
-          </NSPDropdown>
-        <Button variant="outline" size="sm" onClick={createCanvas}>New canvas</Button>
-      </Flex>
-      {canvas ? <CanvasLoader key={canvas.canvasID} canvas={canvas} /> :
-        <Text color={colors.textMuted}>Belum ada canvas. Pilih New canvas untuk mulai.</Text>}
-    </Stack>
-  )
+  const [canvas, setCanvas] = useState<ProjectCanvas | null>(null)
+  const [error, setError] = useState('')
+  const [retry, setRetry] = useState(0)
+  useEffect(() => {
+    let active = true
+    setError('')
+    void window.nexspace.projects.getCanvas(details.project.projectID).then(item => {
+      if (active) setCanvas(item)
+    }).catch(error => { if (active) setError(error instanceof Error ? error.message : 'Canvas could not be opened.') })
+    return () => { active = false }
+  }, [details.project.projectID, retry])
+  if (error) return <Stack p="6" gap="3"><Text role="alert">{error}</Text><Button onClick={() => setRetry(value => value + 1)}>Try again</Button></Stack>
+  if (!canvas) return <Text p="6" role="status">Loading canvas...</Text>
+  return <CanvasLoader key={canvas.canvasID} canvas={canvas} />
 }
 
 function CanvasLoader({ canvas }: { canvas: ProjectCanvas }) {
@@ -58,14 +44,38 @@ function CanvasLoader({ canvas }: { canvas: ProjectCanvas }) {
 }
 
 function CanvasEditor({ canvas, document }: { canvas: ProjectCanvas; document: ReturnType<typeof readCanvas> }) {
-  const { details, refresh } = useProjectDetails()
+  const { details, refresh, setCanvasGuard } = useProjectDetails()
   const [nodes, setNodes, applyNodes] = useNodesState<FlowNode>(flowNodes(document))
   const [edges, setEdges, applyEdges] = useEdgesState<FlowEdge>(flowEdges(document))
   const [instance, setInstance] = useState<ReactFlowInstance<FlowNode, FlowEdge> | null>(null)
-  const [name, setName] = useState(canvas.name)
-  const [dirty, setDirty] = useState(!details.canvases.some((item) => item.canvasID === canvas.canvasID))
+  const name = canvas.name
+  const [background, setBackground] = useState(canvas.background ?? '#FFFFFF')
+  const [backgroundSaving, setBackgroundSaving] = useState(false)
+  async function changeBackground(value: string) {
+    const previous = background
+    setBackground(value)
+    setBackgroundSaving(true)
+    try { await window.nexspace.projects.saveCanvasBackground(canvas.projectID, canvas.canvasID, value); setBackground(value); setError('') }
+    catch (error) { setBackground(previous); setError(error instanceof Error ? error.message : 'Unable to save background.') }
+    finally { setBackgroundSaving(false) }
+  }
+  const [dirty, setDirty] = useState(false)
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState('')
+  const persisted = useRef(true)
+  const viewportWrites = useRef<Promise<void>>(Promise.resolve())
+  const saveBusy = useRef(false)
+  const [viewportError, setViewportError] = useState('')
+  function saveViewport(viewport: { x: number; y: number; zoom: number }) {
+    if (!persisted.current) return
+    viewportWrites.current = viewportWrites.current.catch(() => {}).then(async () => {
+      try {
+        await window.nexspace.projects.saveCanvasViewport(canvas.projectID, canvas.canvasID, viewport)
+        await refresh()
+        setViewportError('')
+      } catch (error) { setViewportError(error instanceof Error ? error.message : 'Unable to save canvas position.') }
+    })
+  }
   const selectedNode = nodes.find((node) => node.selected)
   const selectedEdge = edges.find((edge) => edge.selected)
   function addNode(taskID?: string) {
@@ -83,25 +93,32 @@ function CanvasEditor({ canvas, document }: { canvas: ProjectCanvas; document: R
   }
   function connect(connection: Connection) {
     setEdges((current) => addEdge({ ...connection, id: crypto.randomUUID(), data: { color: null },
-      style: { stroke: colors.accent }, markerEnd: { type: MarkerType.ArrowClosed, color: colors.accent } }, current))
+      style: { stroke: '#6B7280' }, markerEnd: { type: MarkerType.ArrowClosed, color: '#6B7280' } }, current))
     setDirty(true)
   }
-  async function save() {
-    if (!instance || saving) return
+  const save = useCallback(async (): Promise<boolean> => {
+    if (!instance || saveBusy.current || !name.trim()) return false
+    saveBusy.current = true
     setSaving(true); setError('')
     try {
+      await viewportWrites.current
       const snapshot = writeCanvas(instance.getNodes(), instance.getEdges(), instance.getViewport())
       await window.nexspace.projects.saveCanvas({ ...snapshot, canvasID: canvas.canvasID, projectID: canvas.projectID, name })
+      persisted.current = true
       await refresh()
       setDirty(false)
-    } catch (error) { setError(error instanceof Error ? error.message : 'Gagal menyimpan canvas.') }
-    finally { setSaving(false) }
-  }
+      return true
+    } catch (error) { setError(error instanceof Error ? error.message : 'Gagal menyimpan canvas.'); return false }
+    finally { saveBusy.current = false; setSaving(false) }
+  }, [instance, name, canvas.canvasID, canvas.projectID, refresh])
+  useLayoutEffect(() => {
+    if (dirty) setCanvasGuard({ save })
+    else setCanvasGuard(null)
+    return () => setCanvasGuard(null)
+  }, [dirty, save, setCanvasGuard])
   return (
-    <Stack gap="3">
-      <Flex gap="2" align="center" wrap="wrap">
-        <Input aria-label="Canvas name" value={name} width="220px" size="sm" maxLength={120} disabled={saving}
-          onChange={(event) => { setName(event.target.value); setDirty(true) }} />
+    <Stack gap="0" height="full" position="relative" color={colors.text}>
+      <Flex position="absolute" top="4" left="4" right="4" zIndex="5" pointerEvents="none"><Flex pointerEvents="auto" gap="2" align="center" wrap="wrap" p="3" borderRadius="lg" bg={colors.surface} shadow="md" borderWidth="1px" borderColor={colors.border}>
         <Button size="sm" variant="outline" disabled={!instance || saving} onClick={() => addNode()}>+ Note</Button>
         <NSPDropdown width="200px" size="sm" disabled={!instance || saving} aria-label="Add Task Box" value="" onChange={(event) => addNode(event.target.value)}>
             <option value="">+ Task Box</option>
@@ -110,37 +127,40 @@ function CanvasEditor({ canvas, document }: { canvas: ProjectCanvas; document: R
         <Button size="sm" onClick={() => void save()} disabled={!instance || saving || !dirty || !name.trim()}>
           {saving ? 'Saving…' : 'Save canvas'}
         </Button>
-        {(selectedNode || selectedEdge) && <Flex as="label" gap="2" align="center" fontSize="xs">
-          Color
-          <Box asChild width="28px" height="28px" border="0" p="0" cursor="pointer">
-            <input type="color" aria-label={selectedNode ? 'Node color' : 'Arrow color'} disabled={saving}
-              value={(selectedNode?.data.model.color ?? selectedEdge?.data?.color ?? '#c0ed82').slice(0, 7)}
-              onChange={(event) => {
-                const color = event.target.value
-                if (selectedNode) setNodes((current) => current.map((node) => node.id === selectedNode.id
-                  ? { ...node, data: { model: { ...node.data.model, color } } } : node))
-                else if (selectedEdge) setEdges((current) => current.map((edge) => edge.id === selectedEdge.id
-                  ? { ...edge, data: { color }, style: { ...edge.style, stroke: color }, markerEnd: { type: MarkerType.ArrowClosed, color } } : edge))
-                setDirty(true)
-              }} />
-          </Box>
-        </Flex>}
         <Text fontSize="xs" color={colors.textMuted} role="status">{dirty ? 'Unsaved changes' : 'Saved'}</Text>
-      </Flex>
-      {error && <Text role="alert" color={colors.warning}>{error}</Text>}
+        <Flex as="label" align="center" gap="2" fontSize="xs">Background
+          <input type="color" aria-label="Canvas background" value={background} disabled={backgroundSaving} onChange={(event) => void changeBackground(event.target.value)} style={{ width: 28, height: 28, border: 0, cursor: 'pointer' }} />
+        </Flex>
+      </Flex></Flex>
+      {(selectedNode || selectedEdge) && <CanvasObjectToolbar kind={selectedNode ? 'node' : 'edge'}
+        value={selectedNode?.data.model ?? selectedEdge?.data ?? { color: null }} disabled={saving}
+        onChange={patch => {
+          if (selectedNode) setNodes(current => current.map(node => node.id === selectedNode.id ? { ...node, data: { model: { ...node.data.model, ...patch } } } : node))
+          else if (selectedEdge) setEdges(current => current.map(edge => {
+            if (edge.id !== selectedEdge.id) return edge
+            const data = { color: edge.data?.color ?? null, textColor: edge.data?.textColor, ...patch }
+            const stroke = data.color ?? '#6B7280'
+            return { ...edge, data, style: { ...edge.style, stroke }, markerEnd: { type: MarkerType.ArrowClosed, color: stroke }, labelStyle: { ...edge.labelStyle, fill: data.textColor ?? '#202020' } }
+          }))
+          setDirty(true)
+        }} />}
+      {viewportError && <Text position="absolute" bottom="12" left="4" zIndex="6" bg={colors.surface} role="alert" color={colors.error}>Position autosave failed: {viewportError}</Text>}
+      {error && <Text position="absolute" bottom="12" left="4" zIndex="6" bg={colors.surface} role="alert" color={colors.error}>{error}</Text>}
       <CanvasTasksContext.Provider value={details.tasks}>
         <CanvasEditingContext.Provider value={{ disabled: saving, changed: () => setDirty(true) }}>
-        <Box data-canvas-surface height="65vh" minHeight="440px" width="full" borderWidth="1px"
-          borderColor={colors.border} borderRadius="lg" overflow="hidden" bg={colors.canvas} pointerEvents={saving ? 'none' : 'auto'}>
+        <Box data-canvas-surface height="full" minHeight="0" flex="1" width="full"
+          overflow="hidden" bg={background} pointerEvents={saving ? 'none' : 'auto'}>
           <ReactFlow<FlowNode, FlowEdge>
-            nodes={nodes} edges={edges} nodeTypes={nodeTypes} forceColorMode="dark"
+            nodes={nodes} edges={edges} nodeTypes={nodeTypes} forceColorMode="light" style={{ background, '--xy-controls-button-background-color': colors.surface, '--xy-controls-button-background-color-hover': colors.surfaceHover,
+              '--xy-controls-button-color': colors.text, '--xy-controls-button-color-hover': colors.text,
+              '--xy-controls-button-border-color': colors.border } as React.CSSProperties}
             onNodesChange={(changes) => {
               applyNodes(changes)
               if (changes.toArray().some((item) => item.type !== 'select' && (item.type !== 'dimensions' || item.resizing))) setDirty(true)
             }}
             onEdgesChange={(changes) => { applyEdges(changes); if (changes.toArray().some((item) => item.type !== 'select')) setDirty(true) }}
             onConnect={connect} onInit={setInstance} defaultViewport={document.viewport}
-            onMoveEnd={() => setDirty(true)} minZoom={0.1} maxZoom={4}
+            onMoveEnd={(_event, viewport) => saveViewport(viewport)} minZoom={0.1} maxZoom={4}
             nodesDraggable={!saving} nodesConnectable={!saving} elementsSelectable={!saving}
             deleteKeyCode={saving ? null : ['Backspace', 'Delete']}
             onNodesDelete={(deleted) => {
@@ -149,14 +169,14 @@ function CanvasEditor({ canvas, document }: { canvas: ProjectCanvas; document: R
               setDirty(true)
             }}
           >
-            <Background color={colors.border} gap={24} />
+            <Background color="#D4D4D4" gap={24} />
             <Controls />
           </ReactFlow>
         </Box>
         </CanvasEditingContext.Provider>
       </CanvasTasksContext.Provider>
-      <Text fontSize="xs" color={colors.textMuted}>
-        Drag to move · Connect the handles to draw an arrow · Select and press Delete to remove · Save before leaving
+      <Text position="absolute" bottom="3" left="60px" right="3" pointerEvents="none" fontSize="xs" color={colors.textMuted} bg={colors.surface} borderRadius="md" px="2" width="fit-content">
+        Drag to move · Connect the handles to draw an arrow · Select and press Delete to remove · Pan/zoom autosaves; save element changes before leaving
       </Text>
     </Stack>
   )

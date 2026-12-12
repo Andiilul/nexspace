@@ -1,10 +1,10 @@
 import { MarkerType, type Edge, type Node } from '@xyflow/react'
 import { validateCanvasDocument, type CanvasDocument, type CanvasNode } from '../../../../../shared/types/canvas'
 import type { ProjectCanvas } from '../../../../../shared/types/project'
-import { colors } from '../../../../../shared/palette'
+const colors = { accent: '#6B7280' }
 
 export type FlowNode = Node<{ model: CanvasNode }, 'note' | 'task'>
-export type FlowEdge = Edge<{ color: string | null }>
+export type FlowEdge = Edge<{ color: string | null; textColor?: string | null }>
 
 export function readCanvas(canvas: ProjectCanvas): CanvasDocument {
   const document = {
@@ -26,7 +26,9 @@ export function flowEdges(document: CanvasDocument): FlowEdge[] {
   return document.edges.map((edge) => ({
     id: edge.edgeID, source: edge.sourceNodeID, target: edge.targetNodeID,
     sourceHandle: edge.sourceHandle, targetHandle: edge.targetHandle,
-    label: edge.label ?? undefined, data: { color: edge.color },
+    label: edge.label ?? undefined, data: { color: edge.color, textColor: edge.textColor },
+    labelStyle: { fill: edge.textColor ?? '#202020' },
+    labelBgStyle: { fill: '#FFFFFF' },
     style: { stroke: edge.color ?? colors.accent },
     markerEnd: { type: MarkerType.ArrowClosed, color: edge.color ?? colors.accent },
   }))
@@ -43,6 +45,7 @@ export function writeCanvas(nodes: FlowNode[], edges: FlowEdge[], viewport: Canv
     edges: edges.map((edge) => ({
       edgeID: edge.id, sourceNodeID: edge.source, targetNodeID: edge.target,
       sourceHandle: edge.sourceHandle ?? null, targetHandle: edge.targetHandle ?? null,
+      textColor: edge.data?.textColor ?? null,
       label: typeof edge.label === 'string' ? edge.label : null, color: edge.data?.color ?? null,
     })),
   }

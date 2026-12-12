@@ -3,6 +3,19 @@ import type { DirectoryApi } from "../shared/types/directory";
 import type { ProjectsApi } from '../shared/types/project';
 import type { ZoomApi } from '../shared/zoom';
 
+const github: import('../shared/types/github').GitHubApi = {
+  cached: (page, year) => ipcRenderer.invoke('github:cached', page, year),
+  contributions: (year, options) => ipcRenderer.invoke('github:contributions', year, options),
+  session: () => ipcRenderer.invoke('github:session'),
+  beginLogin: () => ipcRenderer.invoke('github:begin-login'),
+  openLogin: (id) => ipcRenderer.invoke('github:open-login', id),
+  pollLogin: (id) => ipcRenderer.invoke('github:poll-login', id),
+  cancelLogin: () => ipcRenderer.invoke('github:cancel-login'),
+  disconnect: () => ipcRenderer.invoke('github:disconnect'),
+  profile: (options) => ipcRenderer.invoke('github:profile', options),
+  repositories: (page, options) => ipcRenderer.invoke('github:repositories', page, options),
+};
+
 const zoom: ZoomApi = {
 	get: () => ipcRenderer.invoke('window:zoom-get'),
 	set: (level) => ipcRenderer.invoke('window:zoom-set', level),
@@ -34,7 +47,7 @@ const directory: DirectoryApi = {
 };
 
 const projects: ProjectsApi = {
-  notes: { create: (input) => ipcRenderer.invoke('notes:create', input) },
+  notes: { create: (input) => ipcRenderer.invoke('notes:create', input), update: (projectID, noteID, input) => ipcRenderer.invoke('notes:update', projectID, noteID, input) },
 	get: (projectID) => ipcRenderer.invoke('projects:get', projectID),
 	create: (input) => ipcRenderer.invoke('projects:create', input),
 	update: (projectID, patch) => ipcRenderer.invoke('projects:update', projectID, patch),
@@ -54,6 +67,9 @@ const projects: ProjectsApi = {
 		update: (projectID, taskID, patch) => ipcRenderer.invoke('tasks:update', projectID, taskID, patch),
 		delete: (projectID, taskID) => ipcRenderer.invoke('tasks:delete', projectID, taskID),
 	},
+  getCanvas: (projectID) => ipcRenderer.invoke('projects:canvas-get', projectID),
+  saveCanvasBackground: (projectID, canvasID, background) => ipcRenderer.invoke('projects:canvas-background', projectID, canvasID, background),
+  saveCanvasViewport: (projectID, canvasID, viewport) => ipcRenderer.invoke('projects:canvas-viewport', projectID, canvasID, viewport),
 	saveCanvas: (input) => ipcRenderer.invoke('projects:canvas-save', input),
 	list: (params) => ipcRenderer.invoke('projects:list', params),
 	details: (projectID) => ipcRenderer.invoke('projects:details', projectID),
@@ -63,6 +79,7 @@ const projects: ProjectsApi = {
 
 contextBridge.exposeInMainWorld("nexspace", {
 	platform: process.platform,
+  github,
 	projects,
   directory,
   terminal,

@@ -1,3 +1,4 @@
+import { useProjectForms } from '../components/ProjectFormsProvider';
 import { useEffect, useRef, useState, type PointerEvent } from "react";
 import { useParams, useSearchParams } from "react-router";
 import { Box, Button, Flex, Stack, Text } from "@chakra-ui/react";
@@ -14,6 +15,8 @@ import { colors } from "../../../../../shared/palette";
 import "./project-planning.css";
 
 export default function ProjectRoadmapPage() {
+	const forms = useProjectForms();
+	const revision = forms?.revision ?? 0;
 	const { projectId } = useParams();
 	const [params, setParams] = useSearchParams();
 	const view = params.get("view") === "kanban" ? "kanban" : "list";
@@ -128,7 +131,7 @@ export default function ProjectRoadmapPage() {
 		return () => {
 			active = false;
 		};
-	}, [projectId, retry]);
+	}, [projectId, retry, revision]);
 
 	const selectedMilestone = milestones.find(
 		(milestone) => milestone.milestoneID === selected,
@@ -188,7 +191,9 @@ export default function ProjectRoadmapPage() {
 				</p>
 			</div>
 			<Stack gap="2" minWidth="0">
-				<Flex justify="flex-end" gap="2">
+				<Flex justify="flex-end" gap="2" wrap="wrap">
+          <Button size="sm" onClick={() => forms?.milestone()}>+ Add milestone</Button>
+          <Button size="sm" variant="outline" onClick={() => forms?.task(undefined, selected || null)}>+ Add task</Button>
 					<Button
 						size="sm"
 						variant="outline"

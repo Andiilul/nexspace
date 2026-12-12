@@ -3,7 +3,7 @@ import { NSPButton } from "../ui/NSPButton";
 import { colors } from "../../../../shared/palette";
 import { IoMdClose } from "react-icons/io";
 import { MdFullscreen, MdOutlineFullscreenExit } from "react-icons/md";
-import { useEffect, useState } from "react";
+import { useEffect, useLayoutEffect, useState } from "react";
 import { zoomLevels, type ZoomLevel } from "../../../../shared/zoom";
 import { BiZoomIn, BiZoomOut } from "react-icons/bi";
 
@@ -60,6 +60,7 @@ export default function TitleBar() {
 		};
 	}, []);
 	const visible = !isFullscreen || revealed;
+  useLayoutEffect(() => { document.documentElement.style.setProperty('--titlebar-height', isFullscreen ? '0px' : '24px'); }, [isFullscreen]);
 
 	const handleFullscreen = () => {
 		window.nexspace.fullscreen();

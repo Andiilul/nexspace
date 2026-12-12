@@ -1,10 +1,12 @@
+import ProjectFormsProvider from '../components/ProjectFormsProvider'
 import ProjectNoteReminder from '../components/ProjectNoteReminder'
 import { Box, Heading, Text, Button, Stack } from '@chakra-ui/react'
 import { Link, Outlet, useParams, useOutletContext } from 'react-router'
 import { useEffect, useState, useCallback } from 'react'
 import type { ProjectDetails } from '../../../../../shared/types/project'
 
-type ProjectContext = { details: ProjectDetails; refresh: () => Promise<void>; createNote: () => void }
+export type CanvasLeaveGuard = { save: () => Promise<boolean> }
+type ProjectContext = { details: ProjectDetails; refresh: () => Promise<void>; createNote: () => void; canvasGuard: CanvasLeaveGuard | null; setCanvasGuard: React.Dispatch<React.SetStateAction<CanvasLeaveGuard | null>> }
 export const useProjectDetails = () => useOutletContext<ProjectContext>()
 
 
@@ -14,6 +16,7 @@ export default function ProjectDetailPage() {
 }
 
 function ProjectDetailContent({ projectID }: { projectID: string }) {
+  const [canvasGuard, setCanvasGuard] = useState<CanvasLeaveGuard | null>(null)
   const [details, setDetails] = useState<ProjectDetails | null>(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
@@ -34,10 +37,10 @@ function ProjectDetailContent({ projectID }: { projectID: string }) {
   }
 
   return (
-    <Box>
-      <ProjectNoteReminder projectID={projectID} creating={creatingNote} onCreatingChange={setCreatingNote} onCreated={() => void refresh()} />
-      <Outlet context={{ details, refresh, createNote: () => setCreatingNote(true) } satisfies ProjectContext} />
-    </Box>
+    <ProjectFormsProvider details={details} refresh={refresh}><Box>
+      <ProjectNoteReminder canvasGuard={canvasGuard} projectID={projectID} creating={creatingNote} onCreatingChange={setCreatingNote} onCreated={() => void refresh()} />
+      <Outlet context={{ details, refresh, canvasGuard, setCanvasGuard, createNote: () => setCreatingNote(true) } satisfies ProjectContext} />
+    </Box></ProjectFormsProvider>
   )
 }
 

@@ -384,7 +384,7 @@ textarea {
 	font-size: 75px;
 	letter-spacing: -10px;
 	transform: rotate(-12deg);
-	color: var(--nexspace-lime);
+	color: var(--nexspace-accent);
 }
 .orbit-center span {
 	font-size: 54px;
@@ -400,7 +400,7 @@ textarea {
 	position: absolute;
 	width: 8px;
 	height: 8px;
-	background: var(--nexspace-lime);
+	background: var(--nexspace-accent);
 	border-radius: 50%;
 	left: 60px;
 	bottom: 80px;
@@ -1099,4 +1099,15 @@ textarea {
   .project-workspace .preview-label {
     display: none;
   }
+}
+
+/* The canvas uses the entire workspace area; navigation remains outside it. */
+.canvas-workspace { height: calc(100dvh - var(--titlebar-height, 24px)); min-height: 0; }
+.canvas-workspace > .main-shell { height: 100%; min-height: 0; }
+.canvas-workspace > .main-shell > .topbar,
+.canvas-workspace > .main-shell > .footer { display: none; }
+.canvas-workspace > .main-shell > .page-content { padding: 0; margin: 0; max-width: none; min-height: 0; overflow: hidden; }
+.canvas-workspace .page-content > div { height: 100%; }
+@media (max-width: 760px) {
+  .canvas-workspace > .main-shell > .topbar { display: flex; flex-shrink: 0; height: 48px; }
 }

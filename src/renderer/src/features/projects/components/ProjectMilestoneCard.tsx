@@ -1,3 +1,5 @@
+import { FiEdit2 } from 'react-icons/fi';
+import { useProjectForms } from './ProjectFormsProvider';
 import { Box, Button, Flex, Text, type ButtonProps } from "@chakra-ui/react";
 import type {
 	ProjectMilestone,
@@ -24,7 +26,7 @@ export const milestoneStatusLabels = {
 } satisfies Record<ProjectMilestone["status"], string>;
 
 export const milestoneStatusColors = {
-	not_started: { bg: colors.blueSoft, color: colors.blue },
+	not_started: { bg: colors.neutralSoft, color: colors.neutral },
 	in_progress: { bg: colors.warningSoft, color: colors.warning },
 	completed: { bg: colors.successSoft, color: colors.success },
 } satisfies Record<ProjectMilestone["status"], { bg: string; color: string }>;
@@ -37,6 +39,7 @@ export default function ProjectMilestoneCard({
 	type = "button",
 	...props
 }: ProjectMilestoneCardProps) {
+	const forms = useProjectForms();
 	const milestoneTasks = tasks.filter(
 		(task) =>
 			task.projectID === milestone.projectID &&
@@ -76,6 +79,7 @@ export default function ProjectMilestoneCard({
 			: "Tanpa tenggat";
 
 	return (
+    <Box position="relative" width="full" height="full">
 		<Button
 			type={type}
 			aria-pressed={selected}
@@ -108,7 +112,7 @@ export default function ProjectMilestoneCard({
 						as="span"
 						color={colors.textMuted}
 						fontSize="11px"
-						textAlign="right"
+						textAlign="right" paddingRight="6"
 					>
 						{milestone.dueDate ? (
 							<time dateTime={milestone.dueDate}>{target}</time>
@@ -196,5 +200,8 @@ export default function ProjectMilestoneCard({
 				</Flex>
 			</Flex>
 		</Button>
+      {forms && <Button position="absolute" top="2" right="2" size="xs" variant="ghost" aria-label={`Edit milestone ${milestone.name}`} title="Edit milestone" disabled={props.disabled}
+        onPointerDown={event => event.stopPropagation()} onClick={event => { event.stopPropagation(); forms.milestone(milestone) }}><FiEdit2 /></Button>}
+    </Box>
 	);
 }

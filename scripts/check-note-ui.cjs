@@ -29,9 +29,15 @@ async function fillNote(title, text) {
 }
 app.whenReady().then(async () => {
   try {
+    ipcMain.handle('github:session', () => ({ configured: false, connected: false }));
     ipcMain.handle('projects:list', () => [project]);
     ipcMain.handle('projects:get', () => project);
     ipcMain.handle('projects:details', () => ({ project, notes: [...notes], tasks: [], milestones: [], canvases: [] }));
+    ipcMain.handle('notes:update', (_event, projectID, noteID, input) => {
+      const note = notes.find((item) => item.projectID === projectID && item.noteID === noteID);
+      if (!note) throw new Error('Note not found');
+      Object.assign(note, input, { updatedAt: new Date().toISOString() }); return note;
+    });
     ipcMain.handle('notes:create', (_event, input) => {
       const note = { ...input, noteID: 'note-' + notes.length, createdAt: new Date().toISOString(), updatedAt: new Date().toISOString() };
       notes.push(note); return note;
@@ -56,6 +62,22 @@ app.whenReady().then(async () => {
     assert.equal(notes.length, 1);
     assert.ok(notes[0].content.includes('Remember the next step.'));
     assert.ok(notes[0].content.includes('"bold"'));
+    const createdAt = notes[0].createdAt;
+    await clickText('Edit');
+    await waitFor(`!!document.querySelector('.tiptap') && document.querySelector('[aria-label="Note title"]')?.value === 'Manual note'`);
+    assert.ok((await evaluate(`document.querySelector('.tiptap').innerText`)).includes('Remember the next step.'));
+    await clickText('Cancel');
+    await waitFor('!document.querySelector("[role=dialog]")');
+    assert.equal(notes[0].title, 'Manual note');
+    await clickText('Edit');
+    await fillNote('Updated note', ' Edited.');
+    await clickText('Save changes');
+    await waitFor('!document.querySelector("[role=dialog]") && document.body.textContent.includes("Updated note")');
+    assert.equal(notes.length, 1);
+    assert.equal(notes[0].title, 'Updated note');
+    assert.equal(notes[0].createdAt, createdAt);
+    assert.ok(notes[0].content.includes('Edited.'));
+
     await evaluate(`document.querySelector('a[href="#/projects/note-test/overview"]').click()`);
     await waitFor('location.hash.endsWith("/overview")');
     assert.equal(await evaluate('!!document.querySelector("[role=dialog]")'), false);

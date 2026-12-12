@@ -4,11 +4,14 @@ import taskStatusSchema from './migrations/002-task-status.sql?raw'
 import milestoneOrderSchema from './migrations/003-milestone-order.sql?raw'
 import taskOrderSchema from './migrations/004-task-order.sql?raw'
 
+import singleCanvasSchema from './migrations/005-single-canvas.sql?raw'
+
 const migrations = [
   { version: 1, sql: initialSchema },
   { version: 2, sql: taskStatusSchema },
   { version: 3, sql: milestoneOrderSchema },
   { version: 4, sql: taskOrderSchema },
+  { version: 5, sql: singleCanvasSchema },
 ]
 
 export function migrateDatabase(db: DatabaseSync): void {

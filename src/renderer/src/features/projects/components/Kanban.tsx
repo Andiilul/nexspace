@@ -181,14 +181,14 @@ export function Kanban({ tasks: visibleTasks, allTasks = visibleTasks, milestone
 	const activeTask = tasks.find((task) => task.taskID === activeID);
 	return (
 		<Stack gap="5" minWidth="0">
-			{error && <Text role="alert" color={colors.warning}>{error}</Text>}
+			{error && <Text role="alert" color={colors.error}>{error}</Text>}
 			<Flex gap="4" align="center" justify="space-between" wrap="wrap">
 				<Stack gap="1">
 					<Heading as="h2" fontSize="lg">
 						Kanban
 					</Heading>
 					<Text fontSize="sm" color={colors.textMuted}>
-						Drag the handle to reorder or move a task to another status.
+						Drag any part of a card to reorder or move it to another status.
 					</Text>
 				</Stack>
 			</Flex>
@@ -250,7 +250,7 @@ export function Kanban({ tasks: visibleTasks, allTasks = visibleTasks, milestone
 						})}
 					</Flex>
 				</Box>
-				<DragOverlay>
+				<DragOverlay adjustScale={false} dropAnimation={{ duration: 240, easing: "cubic-bezier(0.22, 1, 0.36, 1)" }}>
 					{activeTask && (
 						<ProjectTaskCardPreview
 							task={activeTask}

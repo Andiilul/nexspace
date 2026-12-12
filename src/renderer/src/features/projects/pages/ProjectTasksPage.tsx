@@ -1,3 +1,4 @@
+import { useProjectForms } from '../components/ProjectFormsProvider';
 import { Box, Button, Heading, Stack, Text } from '@chakra-ui/react'
 import { useEffect, useState } from 'react'
 import { useParams, useSearchParams } from 'react-router'
@@ -6,6 +7,8 @@ import { colors } from '../../../../../shared/palette'
 import { ProjectTaskList } from '../components/ProjectTaskList'
 
 export default function ProjectTasksPage() {
+  const forms = useProjectForms()
+  const revision = forms?.revision ?? 0
   const { projectId } = useParams()
   const [params] = useSearchParams()
   const selectedID = params.get('task')
@@ -29,7 +32,7 @@ export default function ProjectTasksPage() {
     }
     void loadTasks()
     return () => { active = false }
-  }, [projectId, retry])
+  }, [projectId, retry, revision])
 
   useEffect(() => {
     if (loading || !selectedID) return
@@ -53,6 +56,7 @@ export default function ProjectTasksPage() {
     <Stack gap="6" width="full">
       <Stack gap="2">
         <Heading as="h2" fontSize="2xl">Tasks</Heading>
+        <Button alignSelf="flex-start" size="sm" onClick={() => forms?.task()}>+ Add task</Button>
         <Text fontSize="sm" color={colors.textMuted}>All {tasks.length} tasks in this project, including backlog and tasks without a milestone.</Text>
       </Stack>
       {selectedID && !tasks.some((task) => task.taskID === selectedID) &&
