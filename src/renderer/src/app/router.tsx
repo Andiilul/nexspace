@@ -1,3 +1,4 @@
+import ProjectSettingsPage from '../features/projects/pages/ProjectSettingsPage';
 import ProjectSourceControlPage from "../features/projects/pages/ProjectSourceControlPage";
 import MyGitHubPage from '../features/github/pages/MyGitHubPage';
 import { createHashRouter, createRoutesFromElements, Navigate, Route, RouterProvider } from 'react-router'
@@ -23,6 +24,7 @@ const router = createHashRouter(createRoutesFromElements(<Route element={<AppLay
       <Route index element={<Navigate to="overview" replace />} />
       <Route path="overview" element={<ProjectOverviewPage />} />
       <Route path="tasks" element={<ProjectTasksPage />} />
+      <Route path="settings" element={<ProjectSettingsPage />} />
       <Route path="planning" element={<Navigate to="roadmap" replace />} />
       <Route path="planning/roadmap" element={<ProjectRoadmapPage />} />
       <Route path="planning/kanban" element={<ProjectKanbanPage />} />

@@ -1,6 +1,11 @@
+import type { Project } from '../../../../../shared/types/project';
+import { useRef, useState } from 'react';
+import { FiEdit2 } from 'react-icons/fi';
+import { useWorkspace } from '../../../app/workspace';
 import SourceControlPanel from "../components/SourceControlPanel";
 import {
 	Box,
+  Button,
 	Flex,
 	Heading,
 	Separator,
@@ -64,7 +69,20 @@ function SectionLink({ to, children }: { to: string; children: string }) {
 }
 
 export default function ProjectOverviewPage() {
-	const { details } = useProjectDetails();
+	const { details, refresh } = useProjectDetails();
+  const { refreshProjects } = useWorkspace();
+  const [statusSaving, setStatusSaving] = useState(false);
+  const [statusError, setStatusError] = useState('');
+  const statusBusy = useRef(false);
+  async function changeStatus(status: Project['status']) {
+    if (statusBusy.current || status === details.project.status) return;
+    statusBusy.current = true; setStatusSaving(true); setStatusError('');
+    try {
+      await window.nexspace.projects.update(details.project.projectID, { status });
+      await refresh(); await refreshProjects(true);
+    } catch (error) { setStatusError(error instanceof Error ? error.message : 'Unable to update project status.'); }
+    finally { statusBusy.current = false; setStatusSaving(false); }
+  }
 	const { project } = details;
 	const base = `/projects/${encodeURIComponent(project.projectID)}`;
 	const planned = details.tasks.filter((task) => task.status !== "backlog");
@@ -94,16 +112,7 @@ export default function ProjectOverviewPage() {
 					>
 						OVERVIEW
 					</Text>
-					<Text
-						fontSize="xs"
-						px="3"
-						py="1"
-						borderRadius="full"
-						bg={colors.surfaceRaised}
-						color={colors.textSecondary}
-					>
-						{statusLabels[project.status]}
-					</Text>
+          <Button asChild size="sm" variant="outline"><Link to={`${base}/settings`} aria-label="Edit project"><FiEdit2 />Edit project</Link></Button>
 				</Flex>
 				<Heading
 					as="h2"
@@ -116,6 +125,16 @@ export default function ProjectOverviewPage() {
 				<Text color={colors.textSecondary} maxWidth="75ch" lineHeight="1.8">
 					{project.description || "Belum ada deskripsi project."}
 				</Text>
+        <Flex role="group" aria-label="Project status" gap="2" wrap="wrap" aria-busy={statusSaving}>
+          {(Object.keys(statusLabels) as Project['status'][]).map(status => <Button key={status} size="xs" variant="outline"
+            aria-pressed={project.status === status} disabled={statusSaving}
+            bg={project.status === status ? colors.accentSoft : 'transparent'}
+            color={project.status === status ? colors.accent : colors.textMuted}
+            borderColor={project.status === status ? colors.accent : colors.border}
+            onClick={() => void changeStatus(status)}>{statusLabels[status]}</Button>)}
+        </Flex>
+        {statusSaving && <Text role="status" fontSize="xs" color={colors.textMuted}>Saving status...</Text>}
+        {statusError && <Text role="alert" fontSize="sm" color={colors.error}>{statusError}</Text>}
 				<Flex gap="4" wrap="wrap" fontSize="xs" color={colors.textMuted}>
 					<Text>Created {formatDate(project.createdAt)}</Text>
 					<Text>Updated {formatDate(project.updatedAt)}</Text>

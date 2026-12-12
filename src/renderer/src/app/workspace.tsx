@@ -64,8 +64,8 @@ function useWorkspaceState() {
 	const [projects, updateProjects] = useState<Project[]>([]);
 	const [projectsLoading, setProjectsLoading] = useState(true);
 	const [projectsError, setProjectsError] = useState("");
-	const refreshProjects = useCallback(async () => {
-		setProjectsLoading(true);
+	const refreshProjects = useCallback(async (silent = false) => {
+		if (!silent) setProjectsLoading(true);
 		setProjectsError("");
 		try {
 			const rows = await window.nexspace.projects.list();
@@ -75,7 +75,7 @@ function useWorkspaceState() {
 				error instanceof Error ? error.message : "Gagal membaca project.",
 			);
 		} finally {
-			setProjectsLoading(false);
+			if (!silent) setProjectsLoading(false);
 		}
 	}, []);
 	useEffect(() => {
