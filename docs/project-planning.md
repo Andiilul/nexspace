@@ -29,19 +29,19 @@ yang dibulatkan.
 
 ## Status
 
-| Label | Nilai enum | Makna |
-| --- | --- | --- |
-| Planning | `planning` | Menyusun kebutuhan, todo, dan roadmap. |
-| In Progress | `in_progress` | Sedang dikerjakan; tampilkan persentase progress. |
+| Label            | Nilai enum         | Makna                                                            |
+| ---------------- | ------------------ | ---------------------------------------------------------------- |
+| Planning         | `planning`         | Menyusun kebutuhan, todo, dan roadmap.                           |
+| In Progress      | `in_progress`      | Sedang dikerjakan; tampilkan persentase progress.                |
 | Ready for Review | `ready_for_review` | Semua todo selesai (100%), menunggu pemeriksaan dan persetujuan. |
-| Finished | `finished` | Sudah diperiksa dan disetujui secara manual. |
+| Finished         | `finished`         | Sudah diperiksa dan disetujui secara manual.                     |
 
 ```ts
 export enum ProjectStatus {
-  Planning = 'planning',
-  InProgress = 'in_progress',
-  ReadyForReview = 'ready_for_review',
-  Finished = 'finished',
+  Planning = "planning",
+  InProgress = "in_progress",
+  ReadyForReview = "ready_for_review",
+  Finished = "finished",
 }
 ```
 

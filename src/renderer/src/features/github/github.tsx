@@ -1,5 +1,5 @@
-import { createContext, useContext, type ReactNode } from 'react';
-import { useGitHubState } from './hooks/useGitHubState';
+import { createContext, useContext, type ReactNode } from "react";
+import { useGitHubState } from "./hooks/useGitHubState";
 
 const Context = createContext<ReturnType<typeof useGitHubState> | null>(null);
 export function GitHubProvider({ children }: { children: ReactNode }) {
@@ -8,6 +8,6 @@ export function GitHubProvider({ children }: { children: ReactNode }) {
 }
 export function useGitHub() {
   const state = useContext(Context);
-  if (!state) throw new Error('GitHubProvider missing');
+  if (!state) throw new Error("GitHubProvider missing");
   return state;
 }

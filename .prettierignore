@@ -1,0 +1,15 @@
+node_modules/
+dist/
+dist-electron/
+out/
+build/
+release/
+coverage/
+.next/
+.git/
+.vite/
+package-lock.json
+pnpm-lock.yaml
+yarn.lock
+*.min.js
+*.min.css

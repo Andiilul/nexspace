@@ -43,10 +43,10 @@ database baru. Semua service bersifat async; tunggu hasilnya dengan `await`.
 
 ```ts
 const project = await getQueryDatabase()
-  .selectFrom('Project')
+  .selectFrom("Project")
   .selectAll()
-  .where('projectID', '=', projectID)
-  .executeTakeFirst()
+  .where("projectID", "=", projectID)
+  .executeTakeFirst();
 ```
 
 Insert/update, upsert, transaksi project/canvas, dan status task memakai builder.

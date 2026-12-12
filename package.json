@@ -18,7 +18,9 @@
     "build": "npm run typecheck && electron-vite build",
     "start": "electron-vite preview",
     "dist": "npm run build && node build/installer.cjs",
-    "postinstall": "node node_modules/electron/install.js"
+    "postinstall": "node node_modules/electron/install.js",
+    "format": "prettier --write .",
+    "format:check": "prettier --check ."
   },
   "keywords": [],
   "author": "",
@@ -51,6 +53,7 @@
     "electron": "^45.4.1",
     "electron-builder": "^26.18.0",
     "electron-vite": "^6.0.0",
+    "prettier": "^3.10.2",
     "typescript": "^7.0.2",
     "vite": "^8.3.8"
   },

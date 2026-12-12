@@ -11,20 +11,47 @@ export interface RoadmapListProps {
   onStatusChange?: ProjectTaskListProps["onStatusChange"];
 }
 
-export function RoadmapList({ tasks, title = "All Milestone", description, saving, onStatusChange }: RoadmapListProps) {
-  return <Stack as="section" gap="5" p="23px" borderWidth="1px"
-    borderColor={colors.border} bg={colors.surface} borderRadius="10px">
-    <Flex align="center" justify="space-between" gap="3" wrap="wrap">
-      <Heading as="h2" fontSize="lg">{title}</Heading>
-      <Badge bg={colors.surfaceRaised} color={colors.textMuted}>{tasks.length} task</Badge>
-    </Flex>
-    {description && <Text fontSize="xs" lineHeight="1.8" color={colors.textMuted}>
-      Hasil yang diharapkan: {description}
-    </Text>}
-    <Stack gap="2">
-    {tasks.map((task) => <ProjectTaskList key={task.taskID} task={task}
-      saving={saving} onStatusChange={onStatusChange} />)}
-    {!tasks.length && <Text>Belum ada task pada pilihan ini.</Text>}
+export function RoadmapList({
+  tasks,
+  title = "All Milestone",
+  description,
+  saving,
+  onStatusChange,
+}: RoadmapListProps) {
+  return (
+    <Stack
+      as="section"
+      gap="5"
+      p="23px"
+      borderWidth="1px"
+      borderColor={colors.border}
+      bg={colors.surface}
+      borderRadius="10px"
+    >
+      <Flex align="center" justify="space-between" gap="3" wrap="wrap">
+        <Heading as="h2" fontSize="lg">
+          {title}
+        </Heading>
+        <Badge bg={colors.surfaceRaised} color={colors.textMuted}>
+          {tasks.length} task
+        </Badge>
+      </Flex>
+      {description && (
+        <Text fontSize="xs" lineHeight="1.8" color={colors.textMuted}>
+          Hasil yang diharapkan: {description}
+        </Text>
+      )}
+      <Stack gap="2">
+        {tasks.map((task) => (
+          <ProjectTaskList
+            key={task.taskID}
+            task={task}
+            saving={saving}
+            onStatusChange={onStatusChange}
+          />
+        ))}
+        {!tasks.length && <Text>Belum ada task pada pilihan ini.</Text>}
+      </Stack>
     </Stack>
-  </Stack>;
+  );
 }

@@ -1,17 +1,17 @@
 export interface DirectoryEntry {
   name: string;
   relativePath: string;
-  kind: 'directory' | 'file' | 'symlink';
+  kind: "directory" | "file" | "symlink";
 }
 
 export interface DirectoryListing {
-  status: 'ready' | 'unlinked' | 'missing';
+  status: "ready" | "unlinked" | "missing";
   root: string | null;
   relativePath: string;
   entries: DirectoryEntry[];
 }
 
-export type DirectoryAction = 'vscode' | 'explorer';
+export type DirectoryAction = "vscode" | "explorer";
 
 export interface DirectoryApi {
   choose: (projectID: string) => Promise<string | null>;

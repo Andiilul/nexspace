@@ -5,9 +5,13 @@ import { WorkspaceProvider } from "./app/workspace";
 import "./styles.css";
 
 export default function App() {
-	return (
-		<WorkspaceProvider>
-			<GitHubProvider><GitHubPrototypeProvider><AppRouter /></GitHubPrototypeProvider></GitHubProvider>
-		</WorkspaceProvider>
-	);
+  return (
+    <WorkspaceProvider>
+      <GitHubProvider>
+        <GitHubPrototypeProvider>
+          <AppRouter />
+        </GitHubPrototypeProvider>
+      </GitHubProvider>
+    </WorkspaceProvider>
+  );
 }

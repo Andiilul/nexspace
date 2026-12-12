@@ -43,10 +43,10 @@ arah produk. Implementasi file explorer, terminal, dan planning dilakukan bertah
 
 ## 3. Target pengguna dan kebutuhan
 
-| Pengguna | Situasi | Kebutuhan utama |
-| --- | --- | --- |
-| Developer individu | Membangun side project | Scope jelas, task terhubung dengan rencana, review sebelum release. |
-| Freelancer | Mengelola deliverable project | Catatan kebutuhan, milestone, progress, dan pemeriksaan hasil. |
+| Pengguna           | Situasi                          | Kebutuhan utama                                                     |
+| ------------------ | -------------------------------- | ------------------------------------------------------------------- |
+| Developer individu | Membangun side project           | Scope jelas, task terhubung dengan rencana, review sebelum release. |
+| Freelancer         | Mengelola deliverable project    | Catatan kebutuhan, milestone, progress, dan pemeriksaan hasil.      |
 | Pembelajar / maker | Mengubah ide menjadi hasil nyata | Menulis bebas, memecah ide menjadi pekerjaan, melihat perkembangan. |
 
 Pengguna MVP bekerja sendiri pada satu perangkat. Dalam MVP, pengguna sendiri
@@ -75,17 +75,17 @@ yang memberi persetujuan; belum ada reviewer dengan akun atau hak akses terpisah
 
 Ditinjau dari source repository saat dokumen ini dibuat:
 
-| Area | Kondisi |
-| --- | --- |
-| Desktop foundation | Electron, React, TypeScript, electron-vite, dan Chakra UI tersedia. |
-| Navigasi | Mock Home, Projects, Settings, dan Profile melalui HashRouter. |
-| Project detail | Sidebar kontekstual, Overview dengan statistik SQLite, Planning, Progress Notes, dan Directory. Canvas menampilkan jumlah data tersimpan; Directory masih kerangka. |
-| Project | Daftar, pencarian/filter, pembuatan project, dan preview status sederhana. |
-| Penyimpanan | Project dan data turunan membaca SQLite melalui service/IPC/preload. Pembuatan dan perubahan status project/task tersimpan. Profile dan preferensi masih localStorage; data project lama belum dimigrasikan. Lihat [database lokal](database.md). |
-| Tema | Warna aplikasi terpusat di `src/shared/palette.ts`. |
-| Lifecycle | Mock masih memakai Planning, In progress, dan Completed. Belum memakai aturan lifecycle baru. |
-| Planning / Tasks / Canvas | Roadmap/Kanban membaca milestone dan task SQLite; status task tersimpan. Progress Notes membaca catatan per project. Canvas editor belum tersedia. |
-| Integrasi sistem | Preload mengekspos informasi runtime, kontrol window, dan status fullscreen. Belum ada layanan Directory, Git, terminal, atau persistence project melalui IPC. |
+| Area                      | Kondisi                                                                                                                                                                                                                                           |
+| ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Desktop foundation        | Electron, React, TypeScript, electron-vite, dan Chakra UI tersedia.                                                                                                                                                                               |
+| Navigasi                  | Mock Home, Projects, Settings, dan Profile melalui HashRouter.                                                                                                                                                                                    |
+| Project detail            | Sidebar kontekstual, Overview dengan statistik SQLite, Planning, Progress Notes, dan Directory. Canvas menampilkan jumlah data tersimpan; Directory masih kerangka.                                                                               |
+| Project                   | Daftar, pencarian/filter, pembuatan project, dan preview status sederhana.                                                                                                                                                                        |
+| Penyimpanan               | Project dan data turunan membaca SQLite melalui service/IPC/preload. Pembuatan dan perubahan status project/task tersimpan. Profile dan preferensi masih localStorage; data project lama belum dimigrasikan. Lihat [database lokal](database.md). |
+| Tema                      | Warna aplikasi terpusat di `src/shared/palette.ts`.                                                                                                                                                                                               |
+| Lifecycle                 | Mock masih memakai Planning, In progress, dan Completed. Belum memakai aturan lifecycle baru.                                                                                                                                                     |
+| Planning / Tasks / Canvas | Roadmap/Kanban membaca milestone dan task SQLite; status task tersimpan. Progress Notes membaca catatan per project. Canvas editor belum tersedia.                                                                                                |
+| Integrasi sistem          | Preload mengekspos informasi runtime, kontrol window, dan status fullscreen. Belum ada layanan Directory, Git, terminal, atau persistence project melalui IPC.                                                                                    |
 
 ## 6. Struktur pengalaman pengguna
 
@@ -169,11 +169,11 @@ saat ini dipilih melalui parameter `view`. Docs dan List tetap usulan lanjutan.
 
 Nama fitur: **Canvas**. Setiap project memiliki satu canvas pada MVP.
 
-| Komponen | Isi / perilaku | Pengaruh ke progress |
-| --- | --- | --- |
-| Note Box | Teks bebas untuk ide dan catatan; tanpa checkbox. | Tidak ada. |
+| Komponen | Isi / perilaku                                    | Pengaruh ke progress                                          |
+| -------- | ------------------------------------------------- | ------------------------------------------------------------- |
+| Note Box | Teks bebas untuk ide dan catatan; tanpa checkbox. | Tidak ada.                                                    |
 | Task Box | Referensi task asli, judul, checkbox, dan status. | Mengikuti task aslinya jika berstatus Todo, Doing, atau Done. |
-| Arrow | Garis berarah penghubung box; label opsional. | Tidak ada. |
+| Arrow    | Garis berarah penghubung box; label opsional.     | Tidak ada.                                                    |
 
 Interaksi minimum:
 
@@ -209,20 +209,20 @@ dari canvas, bukan task asli. Penghapusan box juga membersihkan arrow terkait.
 
 ## 8. Use case utama
 
-| ID | Use case | Alur utama | Hasil yang diharapkan |
-| --- | --- | --- | --- |
-| UC-01 | Membuat project | Isi nama → buat project → buka Planning. | Project baru berstatus Planning, progress 0%. |
-| UC-02 | Mengumpulkan ide | Tulis Docs dan tambahkan Note Box; hubungkan dengan Arrow. | Ide tersimpan tanpa mengubah progress. |
-| UC-03 | Mengubah ide menjadi pekerjaan | Pilih Note Box → Jadikan task → pilih status awal. | Satu task baru dan satu Task Box yang merujuk task tersebut. |
-| UC-04 | Menetapkan rencana | Pilih task dari Backlog → Todo → kaitkan milestone. | Scope dan jumlah pekerjaan jelas. |
-| UC-05 | Mulai bekerja | Ubah project Planning → In Progress; kerjakan task. | Progress mengikuti task aktif (Todo/Doing/Done) yang Done. |
-| UC-06 | Memakai tampilan berbeda | Selesaikan task melalui Canvas, List, atau Board. | Semua tampilan menampilkan task dan progress yang sama. |
-| UC-07 | Mereview hasil | Semua task selesai → Ready for Review → periksa hasil → Approve & finish. | Project Finished setelah persetujuan manual. |
-| UC-08 | Menemukan revisi | Batalkan checklist atau tambahkan task aktif (Todo/Doing/Done) yang belum selesai. | Progress turun, project kembali In Progress. |
-| UC-09 | Menyimpan ide setelah selesai | Tambah Note Box atau task Backlog. | Project tetap Finished karena scope belum berubah. |
-| UC-10 | Melanjutkan sesi | Tutup aplikasi → buka lagi → pilih project. | Dokumen, task, status, dan posisi canvas dipulihkan. |
-| UC-11 | Menghapus representasi task | Hapus Task Box dari Canvas. | Task tetap ada di Tasks; progress tidak berubah. |
-| UC-12 | Menangani kegagalan simpan | Operasi penyimpanan gagal. | Perubahan tidak diam-diam dianggap tersimpan; pengguna dapat mencoba lagi atau mengekspor data. |
+| ID    | Use case                       | Alur utama                                                                         | Hasil yang diharapkan                                                                           |
+| ----- | ------------------------------ | ---------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
+| UC-01 | Membuat project                | Isi nama → buat project → buka Planning.                                           | Project baru berstatus Planning, progress 0%.                                                   |
+| UC-02 | Mengumpulkan ide               | Tulis Docs dan tambahkan Note Box; hubungkan dengan Arrow.                         | Ide tersimpan tanpa mengubah progress.                                                          |
+| UC-03 | Mengubah ide menjadi pekerjaan | Pilih Note Box → Jadikan task → pilih status awal.                                 | Satu task baru dan satu Task Box yang merujuk task tersebut.                                    |
+| UC-04 | Menetapkan rencana             | Pilih task dari Backlog → Todo → kaitkan milestone.                                | Scope dan jumlah pekerjaan jelas.                                                               |
+| UC-05 | Mulai bekerja                  | Ubah project Planning → In Progress; kerjakan task.                                | Progress mengikuti task aktif (Todo/Doing/Done) yang Done.                                      |
+| UC-06 | Memakai tampilan berbeda       | Selesaikan task melalui Canvas, List, atau Board.                                  | Semua tampilan menampilkan task dan progress yang sama.                                         |
+| UC-07 | Mereview hasil                 | Semua task selesai → Ready for Review → periksa hasil → Approve & finish.          | Project Finished setelah persetujuan manual.                                                    |
+| UC-08 | Menemukan revisi               | Batalkan checklist atau tambahkan task aktif (Todo/Doing/Done) yang belum selesai. | Progress turun, project kembali In Progress.                                                    |
+| UC-09 | Menyimpan ide setelah selesai  | Tambah Note Box atau task Backlog.                                                 | Project tetap Finished karena scope belum berubah.                                              |
+| UC-10 | Melanjutkan sesi               | Tutup aplikasi → buka lagi → pilih project.                                        | Dokumen, task, status, dan posisi canvas dipulihkan.                                            |
+| UC-11 | Menghapus representasi task    | Hapus Task Box dari Canvas.                                                        | Task tetap ada di Tasks; progress tidak berubah.                                                |
+| UC-12 | Menangani kegagalan simpan     | Operasi penyimpanan gagal.                                                         | Perubahan tidak diam-diam dianggap tersimpan; pengguna dapat mencoba lagi atau mengekspor data. |
 
 ## 9. Aturan domain
 
@@ -245,12 +245,12 @@ task, bukan persentase tampilan.
 
 ### 9.2 Lifecycle project
 
-| Status | Nilai penyimpanan | Arti |
-| --- | --- | --- |
-| Planning | `planning` | Menyusun rencana dan scope. |
-| In Progress | `in_progress` | Pelaksanaan pekerjaan. |
+| Status           | Nilai penyimpanan  | Arti                                               |
+| ---------------- | ------------------ | -------------------------------------------------- |
+| Planning         | `planning`         | Menyusun rencana dan scope.                        |
+| In Progress      | `in_progress`      | Pelaksanaan pekerjaan.                             |
 | Ready for Review | `ready_for_review` | Seluruh task dalam scope selesai; belum disetujui. |
-| Finished | `finished` | Sudah disetujui manual. |
+| Finished         | `finished`         | Sudah disetujui manual.                            |
 
 Aturan utama mengikuti [catatan lifecycle](project-planning.md):
 
@@ -278,51 +278,48 @@ Revisi dicatat sebagai task baru atau task yang dibuka kembali.
 ID berupa string unik; waktu disimpan sebagai ISO 8601 UTC. Ini kontrak domain
 yang diusulkan, bukan pengganti tipe source yang sudah ada secara otomatis.
 
-| Entitas | Field utama |
-| --- | --- |
-| Project | id, name, description, status, archivedAt, createdAt, updatedAt, approvedAt. |
-| Task | id, projectId, milestoneId, title, description, status, priority, createdAt, updatedAt. |
-| PlanningDocument | id, projectId, title, content, createdAt, updatedAt. |
-| Milestone | id, projectId, title, description, order. |
-| ProjectCanvas | id, projectId, title, nodes, edges, viewport, schemaVersion, updatedAt. |
+| Entitas          | Field utama                                                                             |
+| ---------------- | --------------------------------------------------------------------------------------- |
+| Project          | id, name, description, status, archivedAt, createdAt, updatedAt, approvedAt.            |
+| Task             | id, projectId, milestoneId, title, description, status, priority, createdAt, updatedAt. |
+| PlanningDocument | id, projectId, title, content, createdAt, updatedAt.                                    |
+| Milestone        | id, projectId, title, description, order.                                               |
+| ProjectCanvas    | id, projectId, title, nodes, edges, viewport, schemaVersion, updatedAt.                 |
 
 ```ts
-type TaskStatus = 'backlog' | 'todo' | 'doing' | 'done'
+type TaskStatus = "backlog" | "todo" | "doing" | "done";
 type ProjectStatus =
-  | 'planning'
-  | 'in_progress'
-  | 'ready_for_review'
-  | 'finished'
+  "planning" | "in_progress" | "ready_for_review" | "finished";
 
 type CanvasNode = {
-  id: string
-  position: { x: number; y: number }
-  width?: number
-  height?: number
+  id: string;
+  position: { x: number; y: number };
+  width?: number;
+  height?: number;
 } & (
-  | { type: 'note'; data: { text: string } }
-  | { type: 'task'; data: { taskId: string } }
-)
+  | { type: "note"; data: { text: string } }
+  | { type: "task"; data: { taskId: string } }
+);
 
 type CanvasEdge = {
-  id: string
-  source: string
-  target: string
-  sourceHandle?: string | null
-  targetHandle?: string | null
-  label?: string
-}
+  id: string;
+  source: string;
+  target: string;
+  sourceHandle?: string | null;
+  targetHandle?: string | null;
+  label?: string;
+};
 
 type ProjectCanvas = {
-  id: string
-  projectId: string
-  title: string
-  nodes: CanvasNode[]
-  edges: CanvasEdge[]
-  viewport: { x: number; y: number; zoom: number }
-  schemaVersion: number
-  updatedAt: string
-}
+  id: string;
+  projectId: string;
+  title: string;
+  nodes: CanvasNode[];
+  edges: CanvasEdge[];
+  viewport: { x: number; y: number; zoom: number };
+  schemaVersion: number;
+  updatedAt: string;
+};
 ```
 
 Canvas disimpan sebagai JSON, bukan screenshot. Task Box tidak menyimpan salinan
@@ -399,15 +396,15 @@ MVP dianggap siap diuji pengguna ketika seluruh skenario berikut terpenuhi:
 
 Urutan berbasis dependensi; belum ada komitmen tanggal rilis.
 
-| Tahap | Hasil | Syarat keluar |
-| --- | --- | --- |
-| A — Domain & storage | Enum baru, task store, aturan progress/transisi, API preload, JSON berversi. | Penyimpanan dan transisi teruji; migrasi data mock ditentukan. |
-| B — Planning inti | Project detail, Docs sederhana, task List, Backlog/Todo, dan review. | Satu project bisa melewati siklus sampai Finished. |
-| C — Tampilan kerja | Kanban dan milestone sederhana. | Semua tampilan memakai task yang sama tanpa perbedaan progress. |
-| D — Canvas | Note Box, Task Box, Arrow, konversi task, pan/zoom, persistence. | Task tersinkron dan canvas pulih setelah restart. |
-| E — MVP beta | Backup/restore, ekspor/impor, aksesibilitas, empty/error states. | Seluruh kriteria penerimaan MVP terpenuhi. |
-| F — Git lokal | Pilih repository, branch aktif, status file, dan diff read-only. | Planning dapat dikaitkan dengan folder repository tanpa mengubah Git. |
-| G — Developer workspace | Staging/commit, terminal per project, lalu integrasi GitHub. | Setiap operasi mempunyai lifecycle, autentikasi, dan error handling yang sesuai. |
+| Tahap                   | Hasil                                                                        | Syarat keluar                                                                    |
+| ----------------------- | ---------------------------------------------------------------------------- | -------------------------------------------------------------------------------- |
+| A — Domain & storage    | Enum baru, task store, aturan progress/transisi, API preload, JSON berversi. | Penyimpanan dan transisi teruji; migrasi data mock ditentukan.                   |
+| B — Planning inti       | Project detail, Docs sederhana, task List, Backlog/Todo, dan review.         | Satu project bisa melewati siklus sampai Finished.                               |
+| C — Tampilan kerja      | Kanban dan milestone sederhana.                                              | Semua tampilan memakai task yang sama tanpa perbedaan progress.                  |
+| D — Canvas              | Note Box, Task Box, Arrow, konversi task, pan/zoom, persistence.             | Task tersinkron dan canvas pulih setelah restart.                                |
+| E — MVP beta            | Backup/restore, ekspor/impor, aksesibilitas, empty/error states.             | Seluruh kriteria penerimaan MVP terpenuhi.                                       |
+| F — Git lokal           | Pilih repository, branch aktif, status file, dan diff read-only.             | Planning dapat dikaitkan dengan folder repository tanpa mengubah Git.            |
+| G — Developer workspace | Staging/commit, terminal per project, lalu integrasi GitHub.                 | Setiap operasi mempunyai lifecycle, autentikasi, dan error handling yang sesuai. |
 
 Directory dikembangkan bertahap: import root folder dan daftar file, buka editor,
 kemudian terminal serta Git lokal. Integrasi GitHub terpisah dan opsional.
@@ -451,15 +448,15 @@ bergantung pada aktivasi teamwork.
 
 ## 15. Risiko dan mitigasi
 
-| Risiko | Mitigasi |
-| --- | --- |
-| Scope terlalu luas karena Docs, Kanban, Canvas, Git, dan terminal sekaligus. | Selesaikan tahapan A–E; developer tools menyusul. |
-| Progress membingungkan ketika ide baru muncul. | Pisahkan Backlog/Todo dan jelaskan dampak sebelum memasukkan task ke scope. |
-| Task berbeda di beberapa tampilan. | Satu data task; canvas hanya menyimpan taskId. |
-| Data hilang atau rusak. | Autosave, validasi versi, atomic replacement, backup valid terakhir, dan ekspor. |
-| Canvas sulit dipakai dengan keyboard atau layar kecil. | Sediakan aksi node yang dapat diakses dan tampilan List sebagai jalur kerja lengkap. |
-| Performa menurun pada canvas besar. | Uji jumlah node realistis sebelum menetapkan batas; hindari menyalin seluruh state saat mengedit satu node. |
-| Migrasi mock menganggap Completed sudah disetujui. | Usulan: petakan ke Ready for Review hanya jika task hasil migrasi valid dan seluruhnya selesai; jika bukti task tidak ada, tampilkan alur peninjauan migrasi, jangan mengklaim approval lama. |
+| Risiko                                                                       | Mitigasi                                                                                                                                                                                      |
+| ---------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Scope terlalu luas karena Docs, Kanban, Canvas, Git, dan terminal sekaligus. | Selesaikan tahapan A–E; developer tools menyusul.                                                                                                                                             |
+| Progress membingungkan ketika ide baru muncul.                               | Pisahkan Backlog/Todo dan jelaskan dampak sebelum memasukkan task ke scope.                                                                                                                   |
+| Task berbeda di beberapa tampilan.                                           | Satu data task; canvas hanya menyimpan taskId.                                                                                                                                                |
+| Data hilang atau rusak.                                                      | Autosave, validasi versi, atomic replacement, backup valid terakhir, dan ekspor.                                                                                                              |
+| Canvas sulit dipakai dengan keyboard atau layar kecil.                       | Sediakan aksi node yang dapat diakses dan tampilan List sebagai jalur kerja lengkap.                                                                                                          |
+| Performa menurun pada canvas besar.                                          | Uji jumlah node realistis sebelum menetapkan batas; hindari menyalin seluruh state saat mengedit satu node.                                                                                   |
+| Migrasi mock menganggap Completed sudah disetujui.                           | Usulan: petakan ke Ready for Review hanya jika task hasil migrasi valid dan seluruhnya selesai; jika bukti task tidak ada, tampilkan alur peninjauan migrasi, jangan mengklaim approval lama. |
 
 ## 16. Keputusan yang masih terbuka
 

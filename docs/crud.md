@@ -4,21 +4,27 @@ Semua fungsi berjalan di main process menggunakan Kysely. Renderer memakai API
 preload berikut. UI form baru tidak termasuk implementasi ini.
 
 ```ts
-const api = window.nexspace.projects
+const api = window.nexspace.projects;
 ```
 
 ## Project
 
 ```ts
-const project = await api.create({ name: 'My project', description: 'A local project' })
-const projectID = project.projectID
+const project = await api.create({
+  name: "My project",
+  description: "A local project",
+});
+const projectID = project.projectID;
 
-await api.list({ search: 'my', status: 'planning' })
-await api.get(projectID)
-await api.details(projectID) // termasuk milestone, task, notes, canvas
-await api.update(projectID, { github: 'https://github.com/example/repo', localdir: 'D:\\Projects\\my-project' })
-await api.update(projectID, { github: null }) // kosongkan tautan
-await api.delete(projectID)
+await api.list({ search: "my", status: "planning" });
+await api.get(projectID);
+await api.details(projectID); // termasuk milestone, task, notes, canvas
+await api.update(projectID, {
+  github: "https://github.com/example/repo",
+  localdir: "D:\\Projects\\my-project",
+});
+await api.update(projectID, { github: null }); // kosongkan tautan
+await api.delete(projectID);
 ```
 
 Patch hanya mengubah field yang dikirim. Field yang tidak dikirim tetap utuh.
@@ -31,13 +37,18 @@ localdir tidak dihapus. `save()` lama tetap tersedia untuk kompatibilitas UI.
 ## Milestone
 
 ```ts
-const milestone = await api.milestones.create({ projectID, name: 'First release' })
-await api.milestones.list(projectID)
-await api.milestones.get(projectID, milestone.milestoneID)
+const milestone = await api.milestones.create({
+  projectID,
+  name: "First release",
+});
+await api.milestones.list(projectID);
+await api.milestones.get(projectID, milestone.milestoneID);
 await api.milestones.update(projectID, milestone.milestoneID, {
-  name: 'Beta release', dueDate: '2026-12-20', order: 0,
-})
-await api.milestones.delete(projectID, milestone.milestoneID)
+  name: "Beta release",
+  dueDate: "2026-12-20",
+  order: 0,
+});
+await api.milestones.delete(projectID, milestone.milestoneID);
 ```
 
 Tanpa order, milestone ditambahkan di akhir. Order dimulai dari 0 dan harus berada
@@ -48,16 +59,29 @@ Menghapus milestone mempertahankan task dan mengubah milestoneID-nya menjadi nul
 ## Task
 
 ```ts
-const task = await api.tasks.create({ projectID, name: 'Build login', milestoneID: null, status: 'todo' })
-await api.tasks.list(projectID, { search: 'login', status: 'todo' })
-await api.tasks.list(projectID, { milestoneID: null }) // hanya tanpa milestone
-await api.tasks.get(projectID, task.taskID)
-await api.tasks.update(projectID, task.taskID, { status: 'doing' })
-await api.tasks.update(projectID, task.taskID, { milestoneID: milestone.milestoneID })
-await api.tasks.update(projectID, task.taskID, { milestoneID: null, dueDate: null })
-await api.tasks.move(projectID, task.taskID, { status: 'doing', beforeTaskID: null })
+const task = await api.tasks.create({
+  projectID,
+  name: "Build login",
+  milestoneID: null,
+  status: "todo",
+});
+await api.tasks.list(projectID, { search: "login", status: "todo" });
+await api.tasks.list(projectID, { milestoneID: null }); // hanya tanpa milestone
+await api.tasks.get(projectID, task.taskID);
+await api.tasks.update(projectID, task.taskID, { status: "doing" });
+await api.tasks.update(projectID, task.taskID, {
+  milestoneID: milestone.milestoneID,
+});
+await api.tasks.update(projectID, task.taskID, {
+  milestoneID: null,
+  dueDate: null,
+});
+await api.tasks.move(projectID, task.taskID, {
+  status: "doing",
+  beforeTaskID: null,
+});
 // beforeTaskID: null = akhir kolom. Isi taskID tujuan untuk menyisipkan sebelumnya.
-await api.tasks.delete(projectID, task.taskID)
+await api.tasks.delete(projectID, task.taskID);
 ```
 
 Status: backlog, todo, doing, done. Default task baru adalah todo. Milestone bersifat
@@ -84,8 +108,8 @@ tetap dipertahankan. Ini pemeliharaan relasi task, bukan tambahan CRUD canvas.
 
 ```ts
 try {
-  await api.tasks.update(projectID, taskID, { status: 'done' })
-  await refresh() // dari useProjectDetails()
+  await api.tasks.update(projectID, taskID, { status: "done" });
+  await refresh(); // dari useProjectDetails()
 } catch (error) {
   // tampilkan pesan error pada UI
 }
