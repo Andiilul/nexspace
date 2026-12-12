@@ -1,3 +1,5 @@
+import ConnectRepositoryDialog from "./ConnectRepositoryDialog";
+import type { GitHubRepository } from "../../../../../shared/types/github";
 import { Link } from "react-router";
 import { GitHubLoadingStatus, GitHubPanelSkeleton } from "./GitHubLoading";
 import ContributionGraph from "./ContributionGraph";
@@ -36,6 +38,7 @@ export default function GitHubPanel({
   overview?: boolean;
 }) {
   const github = useGitHub();
+  const [connectRepo, setConnectRepo] = useState<GitHubRepository | null>(null);
   const [search, setSearch] = useState("");
   const [error, setError] = useState("");
   const [copied, setCopied] = useState(false);
@@ -397,6 +400,14 @@ export default function GitHubPanel({
                       >
                         Open repository <Icon as={FiExternalLink} />
                       </Button>
+                      <Button
+                        size="xs"
+                        variant="ghost"
+                        alignSelf="flex-start"
+                        onClick={() => setConnectRepo(repo)}
+                      >
+                        Connect to project
+                      </Button>
                     </Flex>
                   ))}
                   {!repos.length && !github.loading && (
@@ -487,6 +498,11 @@ export default function GitHubPanel({
           )}
         </>
       )}
+      <ConnectRepositoryDialog
+        open={Boolean(connectRepo)}
+        repository={connectRepo ?? undefined}
+        onClose={() => setConnectRepo(null)}
+      />
       <GitHubDisconnectDialog
         open={disconnectOpen}
         onClose={() => setDisconnectOpen(false)}

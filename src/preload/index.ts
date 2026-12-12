@@ -115,8 +115,22 @@ const projects: ProjectsApi = {
     ipcRenderer.invoke("projects:task-status", projectID, taskID, status),
 };
 
+const git: import("../shared/types/git").GitApi = {
+  status: (projectID) => ipcRenderer.invoke("git:status", projectID),
+  diff: (projectID, path, staged) =>
+    ipcRenderer.invoke("git:diff", projectID, path, staged),
+  stage: (projectID, path) => ipcRenderer.invoke("git:stage", projectID, path),
+  unstage: (projectID, path) =>
+    ipcRenderer.invoke("git:unstage", projectID, path),
+  commit: (projectID, message) =>
+    ipcRenderer.invoke("git:commit", projectID, message),
+  connect: (projectID, input) =>
+    ipcRenderer.invoke("git:connect", projectID, input),
+};
+
 contextBridge.exposeInMainWorld("nexspace", {
   platform: process.platform,
+  git,
   github,
   projects,
   directory,

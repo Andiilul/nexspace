@@ -49,6 +49,7 @@ async function fillNote(title, text) {
 }
 app.whenReady().then(async () => {
   try {
+    ipcMain.handle('git:status', () => ({ state: 'unlinked', root: null, branch: null, head: null, upstream: null, ahead: 0, behind: 0, files: [], remotes: [], commits: [] }));
     ipcMain.handle("github:session", () => ({
       configured: false,
       connected: false,

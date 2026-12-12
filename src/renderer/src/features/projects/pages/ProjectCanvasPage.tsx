@@ -1,3 +1,5 @@
+import CanvasViewportToolbar from '../components/CanvasViewportToolbar';
+import { canvasGridColor } from '../canvas/canvas-colors';
 import CanvasObjectToolbar from "../components/CanvasObjectToolbar";
 import { NSPDropdown } from "../../../components/ui/NSPDropdown";
 import { Box, Button, Flex, Stack, Text } from "@chakra-ui/react";
@@ -5,13 +7,13 @@ import {
   ReactFlow,
   ReactFlowProvider,
   Background,
-  Controls,
   MarkerType,
   addEdge,
   useNodesState,
   useEdgesState,
   type Connection,
   type ReactFlowInstance,
+  BackgroundVariant,
 } from "@xyflow/react";
 import "@xyflow/react/dist/style.css";
 import {
@@ -156,7 +158,7 @@ function CanvasEditor({
   function saveViewport(viewport: { x: number; y: number; zoom: number }) {
     if (!persisted.current) return;
     viewportWrites.current = viewportWrites.current
-      .catch(() => {})
+      .catch(() => { })
       .then(async () => {
         try {
           await window.nexspace.projects.saveCanvasViewport(
@@ -341,9 +343,9 @@ function CanvasEditor({
                 current.map((node) =>
                   node.id === selectedNode.id
                     ? {
-                        ...node,
-                        data: { model: { ...node.data.model, ...patch } },
-                      }
+                      ...node,
+                      data: { model: { ...node.data.model, ...patch } },
+                    }
                     : node,
                 ),
               );
@@ -418,17 +420,7 @@ function CanvasEditor({
               edges={edges}
               nodeTypes={nodeTypes}
               forceColorMode="light"
-              style={
-                {
-                  background,
-                  "--xy-controls-button-background-color": colors.surface,
-                  "--xy-controls-button-background-color-hover":
-                    colors.surfaceHover,
-                  "--xy-controls-button-color": colors.text,
-                  "--xy-controls-button-color-hover": colors.text,
-                  "--xy-controls-button-border-color": colors.border,
-                } as React.CSSProperties
-              }
+              style={{ background }}
               onNodesChange={(changes) => {
                 applyNodes(changes);
                 if (
@@ -467,12 +459,20 @@ function CanvasEditor({
                 setDirty(true);
               }}
             >
-              <Background color="#D4D4D4" gap={24} />
-              <Controls />
+              <Background variant={BackgroundVariant.Lines}
+                size={4}
+                gap={48}
+                lineWidth={0.4}
+                color={canvasGridColor(background)} />
             </ReactFlow>
           </Box>
         </CanvasEditingContext.Provider>
       </CanvasTasksContext.Provider>
+      <CanvasViewportToolbar disabled={!instance || saving}
+        onZoomIn={() => { void instance?.zoomIn({ duration: 180 }); }}
+        onZoomOut={() => { void instance?.zoomOut({ duration: 180 }); }}
+        onFitView={() => { void instance?.fitView({ padding: 0.2, duration: 200 }); }}
+        onFullscreen={() => window.nexspace.fullscreen()} />
       <Text
         position="absolute"
         bottom="3"

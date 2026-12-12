@@ -1,7 +1,7 @@
 # GitHub connection
 
-My GitHub on Home reads the signed-in user's profile and public repositories.
-Source Control remains a separate prototype; this integration does not run Git commands.
+My GitHub displays the signed-in user's profile, contributions, and public repositories. Home shows the profile/contribution overview without the repository list.
+Source Control reads the connected local Git repository and provides staging, unstaging, diffs and local commits. GitHub sign-in is optional for these local operations.
 
 ## Developer setup (once for Nexspace)
 
@@ -19,7 +19,7 @@ Do not generate, paste, or bundle a Client Secret. End users do not register an 
 Nexspace requests a device code and opens the system browser at `https://github.com/login/device`.
 The user enters the displayed code and authorizes the app. Authorization polling respects GitHub's interval, `slow_down`, cancellation, denial, and expiration.
 
-The application requests `read:user`. This version deliberately lists public repositories only and does not request the broad `repo` scope. Private repositories and local Git integration are future work. No account is required for local Nexspace features.
+The application requests `read:user`. This version deliberately lists public repositories only and does not request the broad `repo` scope. Private repositories in My GitHub remain future work. No account is required for local Nexspace features.
 
 Tokens stay in the main process. The session is encrypted with Electron safeStorage in the application's userData `github/session.enc` file. The renderer receives profile and repository data, never a token. Expired or revoked sessions require signing in again. Disconnect removes the locally saved session; revoke the OAuth grant in GitHub Settings → Applications if you also want to revoke GitHub-side authorization.
 
@@ -36,3 +36,21 @@ My GitHub displays a yearly contribution calendar and totals for commits, issues
 ## Renderer separation
 
 `github.tsx` only provides context. `hooks/useGitHubState.ts` handles session, login, repository pagination and refresh. `hooks/useGitHubContributions.ts` handles contribution fetching and cache freshness. Components contain the presentation and interaction with the calendar. API requests and disk caching remain in main-process services.
+
+## Local Source Control and Connect Repo
+
+Source Control requires Git to be installed and the project directory to point to the repository root. It supports `.git` directories and worktree `.git` files. Missing folders, missing Git, uninitialized repositories, and folders nested inside a different repository have separate fallback states.
+
+The panel reads the actual branch (including detached HEAD and repositories without commits), origin and other remotes, staged/unstaged changes, text diffs, and the ten latest local commits. It refreshes on application focus or with Refresh. Ahead/behind counts reflect the local tracking state from the last fetch; Nexspace does not fetch automatically.
+
+Stage/Unstage changes the local Git index. Unstage preserves working files, including before the first commit. Commit uses the existing Git user identity and creates a real local commit from staged files. Conflicts must be resolved first. Push, pull, clone, branch switching, file discard, and reset are not exposed by this version.
+
+Existing GitHub remotes (HTTPS or SSH) are recognized without signing in. Connect Repo accepts a GitHub URL or a repository from the signed-in account's paginated repository list. My GitHub repository cards also offer Connect to project. The selected project must have a local directory; the dialog offers folder selection if necessary.
+
+Connect Repo adds `origin`, or explicitly replaces it after the user selects the replacement checkbox. The service checks the expected existing origin again before replacement. Initializing Git in an existing folder also requires its own checkbox. Connecting does not clone, fetch, push, or stage files. A manually pasted URL is stored as a remote without checking access to the remote repository.
+
+The existing `Project.github` field stores the canonical browser URL after connection. Actual branch/remote/status data is read from Git rather than duplicated in database fields. There is no new git-remote-source field. Disconnecting the GitHub account does not remove the local Git remote.
+
+Git commands run only in the main process with argument arrays (no shell), bounded output and timeouts. File operations accept only paths currently reported by that repository and use literal pathspecs. Mutations are serialized per repository. External diff/text conversion commands and filesystem-monitor hooks are disabled for reads. Embedded HTTP credentials are removed from displayed remote URLs.
+
+Validation: `npm run test:git` exercises real repositories created in a temporary directory and removed after testing; it never commits or stages the Nexspace source repository.

@@ -1,3 +1,4 @@
+import { NSPSwitch } from "../../../components/ui/NSPSwitch";
 import { colors } from "../../../../../shared/palette";
 import { NSPDropdown } from "../../../components/ui/NSPDropdown";
 import { useState } from "react";
@@ -113,7 +114,7 @@ export default function SettingsPage() {
           borderRadius="11px"
           padding="0 22px"
         >
-          <Toggle
+          <SettingSwitch
             title="Progress note reminder"
             description="Ask to write a note when leaving a project or closing Nexspace. Turn off to always skip."
             checked={draft.noteReminder}
@@ -320,7 +321,7 @@ export default function SettingsPage() {
     </>
   );
 }
-function Toggle({
+function SettingSwitch({
   title,
   description,
   checked,
@@ -353,37 +354,11 @@ function Toggle({
           {description}
         </Box>
       </div>
-      <Button
-        type="button"
-        role="switch"
-        variant="plain"
-        minWidth="0"
-        aria-checked={checked}
+      <NSPSwitch
         aria-label={title}
-        display="flex"
-        alignItems="center"
-        flexShrink="0"
-        width="33px"
-        height="20px"
-        borderRadius="full"
-        borderWidth="1px"
-        borderColor={checked ? colors.accent : colors.borderStrong}
-        bg={checked ? colors.accent : colors.toggleTrack}
-        p="2px"
-        onClick={onChange}
-      >
-        <Box
-          as="span"
-          boxSize="14px"
-          rounded="full"
-          bg={checked ? colors.accentContrast : colors.toggleThumb}
-          transform={checked ? "translateX(12px)" : "none"}
-          transition="transform 150ms ease"
-          _motionReduce={{
-            transition: "none",
-          }}
-        />
-      </Button>
+        checked={checked}
+        onCheckedChange={() => onChange()}
+      />
     </Box>
   );
 }

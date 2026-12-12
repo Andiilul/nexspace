@@ -1,5 +1,6 @@
 interface Window {
   nexspace: {
+    git: import("../../shared/types/git").GitApi;
     github: import("../../shared/types/github").GitHubApi;
     closeGuard: import("../../shared/types/close-guard").CloseGuardApi;
     terminal: import("../../shared/types/terminal").TerminalApi;
