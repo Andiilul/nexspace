@@ -4,6 +4,7 @@
   "description": "Nexspace desktop workspace",
   "main": "./out/main/index.js",
   "scripts": {
+    "test:backup": "node scripts/check-backup.cjs",
     "dev": "electron-vite dev",
     "dev:seed": "node scripts/dev-seed.cjs",
     "typecheck": "tsc --noEmit",
@@ -39,6 +40,8 @@
     "@xterm/addon-fit": "^0.11.0",
     "@xterm/xterm": "^6.0.0",
     "@xyflow/react": "^13.0.3",
+    "fflate": "^0.8.2",
+    "html-to-image": "^1.11.11",
     "kysely": "^0.29.9",
     "node-pty": "^1.1.0",
     "react": "^19.3.1",

@@ -420,6 +420,25 @@ export const palettes = {
 } as const;
 
 /** Migrate old independent palettes without losing the user's selected appearance. */
+/** Named combinations presented as individual choices in Appearance settings. */
+export const themes: {
+  id: string;
+  name: string;
+  palette: PaletteId;
+  mode: ThemeMode;
+}[] = [
+  { id: "forest", name: "Forest", palette: "forest", mode: "dark" },
+  { id: "lapis", name: "Lapis", palette: "lapis", mode: "dark" },
+  { id: "amethyst", name: "Amethyst", palette: "amethyst", mode: "dark" },
+  { id: "rose", name: "Rose", palette: "rose", mode: "dark" },
+  { id: "noir", name: "Noir", palette: "noir", mode: "dark" },
+  { id: "sage", name: "Sage", palette: "forest", mode: "light" },
+  { id: "moonstone", name: "Moonstone", palette: "lapis", mode: "light" },
+  { id: "opal", name: "Opal", palette: "amethyst", mode: "light" },
+  { id: "blossom", name: "Blossom", palette: "rose", mode: "light" },
+  { id: "porcelain", name: "Porcelain", palette: "noir", mode: "light" },
+];
+
 export function migrateAppearance(stored: {
   palette?: string;
   paletteVersion?: number;

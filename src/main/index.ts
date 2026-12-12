@@ -1,4 +1,5 @@
 import { registerGitIpc } from "./ipc/git.ipc";
+import { registerBackupIpc } from "./ipc/backup.ipc";
 import {
   bindWindowControls,
   registerWindowControlsIpc,
@@ -81,6 +82,7 @@ function createWindow(): void {
 app.whenReady().then(() => {
   const database = initializeDatabase();
   registerProjectsIpc();
+  registerBackupIpc();
   registerGitIpc();
   registerGitHubIpc();
   registerCloseGuardIpc();

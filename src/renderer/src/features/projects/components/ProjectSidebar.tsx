@@ -1,3 +1,4 @@
+import { NSPTooltip } from "../../../components/ui/NSPTooltip";
 import { Box, Button, Flex, Icon, Stack, Text } from "@chakra-ui/react";
 import { Link, NavLink } from "react-router";
 import { useId, useState } from "react";
@@ -33,42 +34,40 @@ export default function ProjectSidebar({
 
   function item(to: string, label: string, icon: IconType, nested = false) {
     return (
-      <Box
-        asChild
-        display="flex"
-        alignItems="center"
-        gap="3"
-        minWidth="0"
-        justifyContent={collapsed ? "center" : "flex-start"}
-        px={collapsed ? "0" : "4"}
-        py="3"
-        pl={collapsed ? "0" : nested ? "7" : "4"}
-        minHeight="44px"
-        borderRadius="lg"
-        color={colors.textMuted}
-        _currentPage={{
-          bg: colors.surfaceSelected,
-          color: colors.accent,
-        }}
-        _hover={{
-          bg: colors.surfaceHover,
-          color: colors.text,
-        }}
-      >
-        <NavLink
-          to={to}
-          aria-label={label}
-          title={collapsed ? label : undefined}
+      <NSPTooltip content={label} disabled={!collapsed}>
+        <Box
+          asChild
+          display="flex"
+          alignItems="center"
+          gap="3"
+          minWidth="0"
+          justifyContent={collapsed ? "center" : "flex-start"}
+          px={collapsed ? "0" : "4"}
+          py="3"
+          pl={collapsed ? "0" : nested ? "7" : "4"}
+          minHeight="44px"
+          borderRadius="lg"
+          color={colors.textMuted}
+          _currentPage={{
+            bg: colors.surfaceSelected,
+            color: colors.accent,
+          }}
+          _hover={{
+            bg: colors.surfaceHover,
+            color: colors.text,
+          }}
         >
-          <Icon as={icon} boxSize="5" flexShrink="0" aria-hidden="true" />
+          <NavLink to={to} aria-label={label}>
+            <Icon as={icon} boxSize="5" flexShrink="0" aria-hidden="true" />
 
-          {!collapsed && (
-            <Text as="span" overflowWrap="anywhere">
-              {label}
-            </Text>
-          )}
-        </NavLink>
-      </Box>
+            {!collapsed && (
+              <Text as="span" overflowWrap="anywhere">
+                {label}
+              </Text>
+            )}
+          </NavLink>
+        </Box>
+      </NSPTooltip>
     );
   }
 
@@ -76,29 +75,27 @@ export default function ProjectSidebar({
     <Flex width="full" height="full" minWidth="0" minHeight="0">
       <Stack mt={{ base: "4", md: "8" }} gap="3" minWidth="0" width="full">
         {/* Back to Projects */}
-        <Box
-          asChild
-          display="flex"
-          alignItems="center"
-          gap="3"
-          px={collapsed ? "0" : "4"}
-          py="2"
-          justifyContent={collapsed ? "center" : "flex-start"}
-          color={colors.textMuted}
-          _hover={{
-            color: colors.text,
-          }}
-        >
-          <Link
-            to="/projects"
-            aria-label="Back to projects"
-            title={collapsed ? "Back to projects" : undefined}
+        <NSPTooltip content="Back to projects" disabled={!collapsed}>
+          <Box
+            asChild
+            display="flex"
+            alignItems="center"
+            gap="3"
+            px={collapsed ? "0" : "4"}
+            py="2"
+            justifyContent={collapsed ? "center" : "flex-start"}
+            color={colors.textMuted}
+            _hover={{
+              color: colors.text,
+            }}
           >
-            <Icon as={FiArrowLeft} boxSize="5" aria-hidden="true" />
+            <Link to="/projects" aria-label="Back to projects">
+              <Icon as={FiArrowLeft} boxSize="5" aria-hidden="true" />
 
-            {!collapsed && <Text as="span">Back</Text>}
-          </Link>
-        </Box>
+              {!collapsed && <Text as="span">Back</Text>}
+            </Link>
+          </Box>
+        </NSPTooltip>
 
         {/* Project Navigation */}
         <Flex

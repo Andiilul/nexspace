@@ -1,5 +1,8 @@
 import { createNote, updateNote } from "../services/note.service";
-import { ipcMain } from "electron";
+import { BrowserWindow, dialog, ipcMain } from "electron";
+import { writeFile } from "node:fs/promises";
+import { canvasImageBytes } from "../services/canvas-export.service";
+import type { CanvasImageExport } from "../../shared/types/canvas";
 import { registerCrudIpc } from "./crud.ipc";
 import {
   getCanvas,
@@ -33,6 +36,29 @@ function id(value: unknown): asserts value is string {
 }
 
 export function registerProjectsIpc(): void {
+  ipcMain.handle(
+    "projects:canvas-export",
+    async (event, input: CanvasImageExport) => {
+      const bytes = canvasImageBytes(input);
+      const owner = BrowserWindow.fromWebContents(event.sender);
+      if (!owner) throw new Error("Canvas window is unavailable.");
+      const name =
+        input.name
+          .replace(/[<>:"/\\|?*\x00-\x1f]/g, "-")
+          .replace(/[. ]+$/, "")
+          .slice(0, 100) || "canvas";
+      const result = await dialog.showSaveDialog(owner, {
+        title: "Export canvas",
+        defaultPath: `${name}.${input.format}`,
+        filters: [
+          { name: input.format.toUpperCase(), extensions: [input.format] },
+        ],
+      });
+      if (result.canceled || !result.filePath) return false;
+      await writeFile(result.filePath, bytes);
+      return true;
+    },
+  );
   registerCrudIpc();
   ipcMain.handle("notes:update", (_event, projectID, noteID, input) =>
     updateNote(projectID, noteID, input),

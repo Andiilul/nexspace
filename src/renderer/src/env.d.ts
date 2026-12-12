@@ -1,5 +1,6 @@
 interface Window {
   nexspace: {
+    backup: import("../../shared/types/backup").BackupApi;
     git: import("../../shared/types/git").GitApi;
     github: import("../../shared/types/github").GitHubApi;
     closeGuard: import("../../shared/types/close-guard").CloseGuardApi;
@@ -15,6 +16,7 @@ interface Window {
     close: () => void;
     fullscreen: () => void;
     getFullscreen: () => Promise<boolean>;
+    onExitElementFullscreen: (callback: () => void) => () => void;
     onFullscreenChange: (callback: (fullscreen: boolean) => void) => () => void;
   };
 }

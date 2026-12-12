@@ -6,9 +6,10 @@ import { colors } from "../../../../shared/palette";
 /** Existing logo artwork; only gradient stop colors follow the current palette. */
 export default function NexspaceLogo(props: BoxProps) {
   const id = useId();
-  const { preferences } = useWorkspace();
+  const { preferences, appearancePreview } = useWorkspace();
+  const appearance = appearancePreview ?? preferences;
   const forest =
-    preferences.palette === "forest" && preferences.themeMode === "dark";
+    appearance.palette === "forest" && appearance.themeMode === "dark";
   const mix = (amount: number, base: string) =>
     `color-mix(in srgb, ${colors.accent} ${amount}%, ${base})`;
   const stops = forest

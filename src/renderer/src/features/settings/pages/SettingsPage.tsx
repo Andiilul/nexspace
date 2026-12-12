@@ -1,22 +1,92 @@
 import { NSPSwitch } from "../../../components/ui/NSPSwitch";
 import { colors } from "../../../../../shared/palette";
 import { NSPDropdown } from "../../../components/ui/NSPDropdown";
-import { useState } from "react";
-import { Button, Box } from "@chakra-ui/react";
+import { useEffect, useLayoutEffect, useState } from "react";
+import { useBlocker } from "react-router";
+import SettingsLeaveDialog from "../components/SettingsLeaveDialog";
+import { NSPButton } from "../../../components/ui/NSPButton";
+import { Box } from "@chakra-ui/react";
 import { useWorkspace } from "../../../app/workspace";
 import PageHeading from "../../../components/ui/PageHeading";
 import PaletteSettings from "../components/PaletteSettings";
+import BackupSettings from "../components/BackupSettings";
 export default function SettingsPage() {
-  const { preferences, setPreferences } = useWorkspace();
+  const { preferences, setPreferences, setAppearancePreview } = useWorkspace();
   const [saved, setSaved] = useState(false);
   const [draft, setDraft] = useState(preferences);
+  const [error, setError] = useState("");
+  const [closing, setClosing] = useState(false);
+  const dirty = JSON.stringify(draft) !== JSON.stringify(preferences);
+  const blocker = useBlocker(
+    ({ currentLocation, nextLocation }) =>
+      dirty && currentLocation.pathname !== nextLocation.pathname,
+  );
+  useLayoutEffect(() => {
+    setAppearancePreview({
+      palette: draft.palette ?? "forest",
+      themeMode: draft.themeMode,
+    });
+  }, [draft.palette, draft.themeMode, setAppearancePreview]);
+  useLayoutEffect(
+    () => () => setAppearancePreview(null),
+    [setAppearancePreview],
+  );
+  useEffect(() => {
+    const unsubscribe = window.nexspace.closeGuard.onRequest(() => {
+      if (dirty) setClosing(true);
+    });
+    window.nexspace.closeGuard.setActive(dirty);
+    return () => {
+      unsubscribe();
+      window.nexspace.closeGuard.setActive(false);
+    };
+  }, [dirty]);
+  function save() {
+    try {
+      setPreferences(draft);
+      setSaved(true);
+      setError("");
+      return true;
+    } catch {
+      setError("Settings could not be saved. Please try again.");
+      return false;
+    }
+  }
+  function stay() {
+    if (closing) {
+      window.nexspace.closeGuard.cancel();
+      setClosing(false);
+    }
+    if (blocker.state === "blocked") blocker.reset();
+  }
+  function leave(discard: boolean) {
+    if (discard) {
+      setDraft(preferences);
+      setAppearancePreview(null);
+    }
+    if (closing) {
+      if (blocker.state === "blocked") blocker.reset();
+      window.nexspace.closeGuard.confirm();
+    } else if (blocker.state === "blocked") blocker.proceed();
+  }
   return (
     <>
+      {(closing || blocker.state === "blocked") && (
+        <SettingsLeaveDialog
+          error={error}
+          onStay={stay}
+          onDiscard={() => leave(true)}
+          onSave={() => {
+            if (save()) leave(false);
+          }}
+        />
+      )}
       <PageHeading
         eyebrow="MAKE IT FEEL LIKE YOU"
         title="Settings"
         description="A few small adjustments for a better workspace."
       />
+      <BackupSettings />
       <Box
         as="section"
         display="grid"
@@ -59,17 +129,11 @@ export default function SettingsPage() {
           <PaletteSettings
             value={draft.palette ?? "forest"}
             mode={draft.themeMode}
-            onModeChange={(themeMode) => {
-              setDraft({
-                ...draft,
-                themeMode,
-              });
-              setSaved(false);
-            }}
-            onChange={(palette) => {
+            onChange={(palette, themeMode) => {
               setDraft({
                 ...draft,
                 palette,
+                themeMode,
               });
               setSaved(false);
             }}
@@ -287,15 +351,6 @@ export default function SettingsPage() {
               Electron {window.nexspace?.versions.electron ?? "preview"} · React
               · Chakra UI
             </Box>
-            <Box
-              as="p"
-              fontSize="10px"
-              lineHeight="1.8"
-              color={colors.textMuted}
-              marginTop="6px"
-            >
-              Interface mock · stored on this device
-            </Box>
           </div>
         </Box>
       </Box>
@@ -309,14 +364,14 @@ export default function SettingsPage() {
         <Box as="span" role="status" fontSize="10px" color={colors.textAccent}>
           {saved ? "✓ Preferences saved on this device" : ""}
         </Box>
-        <Button
-          onClick={() => {
-            setPreferences(draft);
-            setSaved(true);
-          }}
-        >
+        {error && (
+          <Box role="alert" color={colors.error} fontSize="sm">
+            {error}
+          </Box>
+        )}
+        <NSPButton onClick={save} disabled={!dirty}>
           Save changes
-        </Button>
+        </NSPButton>
       </Box>
     </>
   );

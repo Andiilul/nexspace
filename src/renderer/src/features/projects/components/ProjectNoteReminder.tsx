@@ -51,6 +51,11 @@ export default function ProjectNoteReminder({
   useEffect(() => {
     if (!leaving) setCanvasApproved(false);
   }, [leaving]);
+  useEffect(() => {
+    // Leave element fullscreen so body-portalled save/note dialogs remain visible.
+    if (leaving && document.fullscreenElement)
+      void document.exitFullscreen().catch(() => {});
+  }, [leaving]);
   function cancel() {
     if (closing) {
       window.nexspace.closeGuard.cancel();

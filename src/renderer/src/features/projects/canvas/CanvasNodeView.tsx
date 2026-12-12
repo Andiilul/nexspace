@@ -21,6 +21,7 @@ import { noteDocument, noteText, type FlowNode } from "./canvas-model";
 export const CanvasTasksContext = createContext<ProjectTask[]>([]);
 export const CanvasEditingContext = createContext({
   disabled: false,
+  exporting: false,
   changed: () => {},
 });
 
@@ -45,12 +46,16 @@ export default function CanvasNodeView({
       color={model.textColor ?? colors.text}
       p="4"
       borderWidth="1px"
-      borderColor={selected ? colors.accent : (model.color ?? colors.border)}
+      borderColor={
+        selected && !editing.exporting
+          ? colors.accent
+          : (model.color ?? colors.border)
+      }
       borderRadius="lg"
       overflow="hidden"
     >
       <NodeResizer
-        isVisible={selected}
+        isVisible={selected && !editing.exporting}
         minWidth={200}
         minHeight={150}
         color={model.color ?? colors.accent}

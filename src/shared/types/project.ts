@@ -158,6 +158,9 @@ export interface MoveTaskInput {
   beforeTaskID?: string | null;
 }
 export interface ProjectsApi {
+  exportCanvasImage: (
+    input: import("./canvas").CanvasImageExport,
+  ) => Promise<boolean>;
   notes: {
     create: (input: import("./notes").CreateNoteInput) => Promise<ProjectNote>;
     update: (

@@ -1,3 +1,4 @@
+import { NSPTooltip } from "../../../components/ui/NSPTooltip";
 import {
   Box,
   Button,
@@ -7,7 +8,6 @@ import {
   Portal,
   Stack,
   Text,
-  Tooltip,
 } from "@chakra-ui/react";
 import { useEffect, useId, useState } from "react";
 import type { IconType } from "react-icons";
@@ -47,37 +47,30 @@ function ToolButton({
   placement: "left" | "top" | "bottom";
 }) {
   return (
-    <Tooltip.Root positioning={{ placement }}>
-      <Tooltip.Trigger asChild>
-        <Box
-          as="span"
-          display="inline-flex"
-          tabIndex={disabled ? 0 : undefined}
-          aria-label={disabled ? label : undefined}
+    <NSPTooltip content={label} positioning={{ placement }}>
+      <Box
+        as="span"
+        display="inline-flex"
+        tabIndex={disabled ? 0 : undefined}
+        aria-label={disabled ? label : undefined}
+      >
+        <Button
+          variant="ghost"
+          width="10"
+          height="10"
+          minWidth="10"
+          p="0"
+          borderRadius="lg"
+          color={colors.textSecondary}
+          _hover={{ bg: colors.surfaceHover, color: colors.accent }}
+          aria-label={label}
+          disabled={disabled}
+          onClick={onClick}
         >
-          <Button
-            variant="ghost"
-            width="10"
-            height="10"
-            minWidth="10"
-            p="0"
-            borderRadius="lg"
-            color={colors.textSecondary}
-            _hover={{ bg: colors.surfaceHover, color: colors.accent }}
-            aria-label={label}
-            disabled={disabled}
-            onClick={onClick}
-          >
-            <Icon as={icon} boxSize="5" />
-          </Button>
-        </Box>
-      </Tooltip.Trigger>
-      <Portal>
-        <Tooltip.Positioner>
-          <Tooltip.Content>{label}</Tooltip.Content>
-        </Tooltip.Positioner>
-      </Portal>
-    </Tooltip.Root>
+          <Icon as={icon} boxSize="5" />
+        </Button>
+      </Box>
+    </NSPTooltip>
   );
 }
 
@@ -207,21 +200,25 @@ export default function ProjectDirectoryToolbar({
               height={vertical ? "1px" : "6"}
             />
             <Menu.Root positioning={{ placement }}>
-              <Menu.Trigger asChild>
-                <Button
-                  variant="ghost"
-                  width="10"
-                  height="10"
-                  minWidth="10"
-                  p="0"
-                  borderRadius="lg"
-                  color={colors.textMuted}
-                  aria-label="Atur posisi toolbar"
-                  title="Atur posisi toolbar"
-                >
-                  <Icon as={FiMove} boxSize="4" />
-                </Button>
-              </Menu.Trigger>
+              <NSPTooltip
+                content="Atur posisi toolbar"
+                positioning={{ placement }}
+              >
+                <Menu.Trigger asChild>
+                  <Button
+                    variant="ghost"
+                    width="10"
+                    height="10"
+                    minWidth="10"
+                    p="0"
+                    borderRadius="lg"
+                    color={colors.textMuted}
+                    aria-label="Atur posisi toolbar"
+                  >
+                    <Icon as={FiMove} boxSize="4" />
+                  </Button>
+                </Menu.Trigger>
+              </NSPTooltip>
               <Portal>
                 <Menu.Positioner>
                   <Menu.Content
@@ -263,24 +260,28 @@ export default function ProjectDirectoryToolbar({
             </Menu.Root>
           </>
         )}
-        <Button
-          variant="ghost"
-          width="10"
-          height="10"
-          minWidth="10"
-          p="0"
-          borderRadius="lg"
-          color={colors.accent}
-          aria-label={
-            expanded ? "Minimize directory toolbar" : "Open directory toolbar"
-          }
-          title={expanded ? "Minimize toolbar" : "Open toolbar"}
-          aria-expanded={expanded}
-          aria-controls={expanded ? actionsID : undefined}
-          onClick={() => setExpanded(!expanded)}
+        <NSPTooltip
+          content={expanded ? "Minimize toolbar" : "Open toolbar"}
+          positioning={{ placement }}
         >
-          <Icon as={collapseIcon} boxSize="5" />
-        </Button>
+          <Button
+            variant="ghost"
+            width="10"
+            height="10"
+            minWidth="10"
+            p="0"
+            borderRadius="lg"
+            color={colors.accent}
+            aria-label={
+              expanded ? "Minimize directory toolbar" : "Open directory toolbar"
+            }
+            aria-expanded={expanded}
+            aria-controls={expanded ? actionsID : undefined}
+            onClick={() => setExpanded(!expanded)}
+          >
+            <Icon as={collapseIcon} boxSize="5" />
+          </Button>
+        </NSPTooltip>
       </Flex>
       {error && (
         <Text

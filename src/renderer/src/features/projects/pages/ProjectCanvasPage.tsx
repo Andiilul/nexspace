@@ -1,5 +1,9 @@
-import CanvasViewportToolbar from '../components/CanvasViewportToolbar';
-import { canvasGridColor } from '../canvas/canvas-colors';
+import { useCanvasFullscreen } from "../hooks/useCanvasFullscreen";
+import CanvasExportForm from "../components/CanvasExportForm";
+import { exportCanvasImage } from "../canvas/export-canvas";
+import { NSPButton } from "../../../components/ui/NSPButton";
+import CanvasViewportToolbar from "../components/CanvasViewportToolbar";
+import { canvasGridColor } from "../canvas/canvas-colors";
 import CanvasObjectToolbar from "../components/CanvasObjectToolbar";
 import { NSPDropdown } from "../../../components/ui/NSPDropdown";
 import { Box, Button, Flex, Stack, Text } from "@chakra-ui/react";
@@ -113,6 +117,9 @@ function CanvasEditor({
   canvas: ProjectCanvas;
   document: ReturnType<typeof readCanvas>;
 }) {
+  const fullscreen = useCanvasFullscreen();
+  const [exportOpen, setExportOpen] = useState(false);
+  const [exporting, setExporting] = useState(false);
   const { details, refresh, setCanvasGuard } = useProjectDetails();
   const [nodes, setNodes, applyNodes] = useNodesState<FlowNode>(
     flowNodes(document),
@@ -158,7 +165,7 @@ function CanvasEditor({
   function saveViewport(viewport: { x: number; y: number; zoom: number }) {
     if (!persisted.current) return;
     viewportWrites.current = viewportWrites.current
-      .catch(() => { })
+      .catch(() => {})
       .then(async () => {
         try {
           await window.nexspace.projects.saveCanvasViewport(
@@ -264,7 +271,15 @@ function CanvasEditor({
     return () => setCanvasGuard(null);
   }, [dirty, save, setCanvasGuard]);
   return (
-    <Stack gap="0" height="full" position="relative" color={colors.text}>
+    <Stack
+      ref={fullscreen.ref}
+      data-canvas-fullscreen={fullscreen.isFullscreen ? "true" : "false"}
+      gap="0"
+      width="full"
+      height={fullscreen.isFullscreen ? "100dvh" : "full"}
+      position="relative"
+      color={colors.text}
+    >
       <Flex
         position="absolute"
         top="4"
@@ -318,18 +333,63 @@ function CanvasEditor({
           <Text fontSize="xs" color={colors.textMuted} role="status">
             {dirty ? "Unsaved changes" : "Saved"}
           </Text>
+          <NSPButton
+            size="sm"
+            variant="outline"
+            disabled={!instance || saving}
+            onClick={() => setExportOpen(true)}
+          >
+            Export
+          </NSPButton>
           <Flex as="label" align="center" gap="2" fontSize="xs">
             Background
-            <Box asChild width="28px" height="28px" border="0" cursor="pointer"><input
-              type="color"
-              aria-label="Canvas background"
-              value={background}
-              disabled={backgroundSaving}
-              onChange={(event) => void changeBackground(event.target.value)}
-            /></Box>
+            <Box asChild width="28px" height="28px" border="0" cursor="pointer">
+              <input
+                type="color"
+                aria-label="Canvas background"
+                value={background}
+                disabled={backgroundSaving}
+                onChange={(event) => void changeBackground(event.target.value)}
+              />
+            </Box>
           </Flex>
         </Flex>
       </Flex>
+      {exportOpen && (
+        <CanvasExportForm
+          container={fullscreen.ref}
+          onClose={() => setExportOpen(false)}
+          onExport={async (format, withBackground) => {
+            const surface = fullscreen.ref.current?.querySelector<HTMLElement>(
+              "[data-canvas-surface]",
+            );
+            if (!surface || !instance)
+              throw new Error("Canvas is not ready to export.");
+            let dataUrl: string;
+            setExporting(true);
+            try {
+              await new Promise<void>((resolve) =>
+                requestAnimationFrame(() =>
+                  requestAnimationFrame(() => resolve()),
+                ),
+              );
+              dataUrl = await exportCanvasImage(
+                surface,
+                instance.getNodes(),
+                format,
+                withBackground ? background : undefined,
+              );
+            } finally {
+              setExporting(false);
+            }
+            return window.nexspace.projects.exportCanvasImage({
+              format,
+              name: details.project.name + "-canvas",
+              dataUrl,
+            });
+          }}
+        />
+      )}
       {(selectedNode || selectedEdge) && (
         <CanvasObjectToolbar
           kind={selectedNode ? "node" : "edge"}
@@ -343,9 +403,9 @@ function CanvasEditor({
                 current.map((node) =>
                   node.id === selectedNode.id
                     ? {
-                      ...node,
-                      data: { model: { ...node.data.model, ...patch } },
-                    }
+                        ...node,
+                        data: { model: { ...node.data.model, ...patch } },
+                      }
                     : node,
                 ),
               );
@@ -375,6 +435,19 @@ function CanvasEditor({
           }}
         />
       )}
+      {fullscreen.error && (
+        <Text
+          role="alert"
+          position="absolute"
+          bottom="12"
+          left="4"
+          zIndex="6"
+          bg={colors.surface}
+          color={colors.error}
+        >
+          {fullscreen.error}
+        </Text>
+      )}
       {viewportError && (
         <Text
           position="absolute"
@@ -403,7 +476,7 @@ function CanvasEditor({
       )}
       <CanvasTasksContext.Provider value={details.tasks}>
         <CanvasEditingContext.Provider
-          value={{ disabled: saving, changed: () => setDirty(true) }}
+          value={{ disabled: saving, exporting, changed: () => setDirty(true) }}
         >
           <Box
             data-canvas-surface
@@ -459,20 +532,31 @@ function CanvasEditor({
                 setDirty(true);
               }}
             >
-              <Background variant={BackgroundVariant.Lines}
+              <Background
+                variant={BackgroundVariant.Lines}
                 size={4}
                 gap={48}
                 lineWidth={0.4}
-                color={canvasGridColor(background)} />
+                color={canvasGridColor(background)}
+              />
             </ReactFlow>
           </Box>
         </CanvasEditingContext.Provider>
       </CanvasTasksContext.Provider>
-      <CanvasViewportToolbar disabled={!instance || saving}
-        onZoomIn={() => { void instance?.zoomIn({ duration: 180 }); }}
-        onZoomOut={() => { void instance?.zoomOut({ duration: 180 }); }}
-        onFitView={() => { void instance?.fitView({ padding: 0.2, duration: 200 }); }}
-        onFullscreen={() => window.nexspace.fullscreen()} />
+      <CanvasViewportToolbar
+        isFullscreen={fullscreen.isFullscreen}
+        disabled={!instance || saving || fullscreen.pending}
+        onZoomIn={() => {
+          void instance?.zoomIn({ duration: 180 });
+        }}
+        onZoomOut={() => {
+          void instance?.zoomOut({ duration: 180 });
+        }}
+        onFitView={() => {
+          void instance?.fitView({ padding: 0.2, duration: 200 });
+        }}
+        onFullscreen={() => void fullscreen.toggle()}
+      />
       <Text
         position="absolute"
         bottom="3"
@@ -486,9 +570,9 @@ function CanvasEditor({
         px="2"
         width="fit-content"
       >
-        Drag to move · Connect the handles to draw an arrow · Select and press
-        Delete to remove · Pan/zoom autosaves; save element changes before
-        leaving
+        {fullscreen.isFullscreen
+          ? "Press Esc or F11 to exit canvas fullscreen"
+          : "Drag to move · Connect handles for arrows · Delete to remove · Pan/zoom autosaves; save element changes before leaving"}
       </Text>
     </Stack>
   );

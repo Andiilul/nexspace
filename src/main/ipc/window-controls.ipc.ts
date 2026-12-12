@@ -8,6 +8,13 @@ const controls = new WeakMap<
 /** Serialize native transitions: maximize/minimize must never overlap fullscreen. */
 export function bindWindowControls(window: BrowserWindow) {
   let pending = Promise.resolve();
+  let elementFullscreen = false;
+  window.webContents.on("enter-html-full-screen", () => {
+    elementFullscreen = true;
+  });
+  window.webContents.on("leave-html-full-screen", () => {
+    elementFullscreen = false;
+  });
   function sync() {
     if (!window.isDestroyed() && !window.webContents.isDestroyed()) {
       window.webContents.send(
@@ -71,8 +78,12 @@ export function bindWindowControls(window: BrowserWindow) {
   window.webContents.on("before-input-event", (event, input) => {
     if (input.key !== "F11") return;
     event.preventDefault();
-    if (input.type === "keyDown" && !input.isAutoRepeat)
-      void actions.toggleFullscreen();
+    if (input.type !== "keyDown" || input.isAutoRepeat) return;
+    if (elementFullscreen) {
+      window.webContents.send("window:exit-element-fullscreen");
+      return;
+    }
+    void actions.toggleFullscreen();
   });
   return actions;
 }

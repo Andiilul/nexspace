@@ -58,6 +58,8 @@ const directory: DirectoryApi = {
 };
 
 const projects: ProjectsApi = {
+  exportCanvasImage: (input) =>
+    ipcRenderer.invoke("projects:canvas-export", input),
   notes: {
     create: (input) => ipcRenderer.invoke("notes:create", input),
     update: (projectID, noteID, input) =>
@@ -129,6 +131,16 @@ const git: import("../shared/types/git").GitApi = {
 };
 
 contextBridge.exposeInMainWorld("nexspace", {
+  backup: {
+    export: (storage: import("../shared/types/backup").BackupStorage) =>
+      ipcRenderer.invoke("backup:export", storage),
+    inspect: () => ipcRenderer.invoke("backup:inspect"),
+    discard: (id: string) => ipcRenderer.invoke("backup:discard", id),
+    restore: (
+      id: string,
+      storage: import("../shared/types/backup").BackupStorage,
+    ) => ipcRenderer.invoke("backup:restore", id, storage),
+  } satisfies import("../shared/types/backup").BackupApi,
   platform: process.platform,
   git,
   github,
@@ -159,6 +171,12 @@ contextBridge.exposeInMainWorld("nexspace", {
   fullscreen: () => ipcRenderer.send("window:fullscreen"),
   getFullscreen: (): Promise<boolean> =>
     ipcRenderer.invoke("window:is-fullscreen"),
+  onExitElementFullscreen: (callback: () => void) => {
+    const listener = () => callback();
+    ipcRenderer.on("window:exit-element-fullscreen", listener);
+    return () =>
+      ipcRenderer.removeListener("window:exit-element-fullscreen", listener);
+  },
   onFullscreenChange: (callback: (fullscreen: boolean) => void) => {
     const listener = (_event: Electron.IpcRendererEvent, fullscreen: boolean) =>
       callback(fullscreen);

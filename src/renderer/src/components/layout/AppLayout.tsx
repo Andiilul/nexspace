@@ -1,3 +1,4 @@
+import { NSPTooltip } from "../ui/NSPTooltip";
 import { NavLink, Outlet, useLocation, useMatch } from "react-router";
 import { FiGithub, FiChevronLeft, FiChevronRight } from "react-icons/fi";
 import {
@@ -9,6 +10,7 @@ import {
   Portal,
   Stack,
   Text,
+  useBreakpointValue,
 } from "@chakra-ui/react";
 import { useEffect, useLayoutEffect, useState } from "react";
 import ProjectSidebar from "../../features/projects/components/ProjectSidebar";
@@ -57,6 +59,7 @@ export default function AppLayout() {
     md: projectMatch ? `${projectWidth}px` : "185px",
     lg: projectMatch ? `${projectWidth}px` : "222px",
   };
+  const smallSidebar = useBreakpointValue({ base: true, md: false }) ?? false;
   const labels = { base: "none", md: compact ? "none" : "block" };
   useLayoutEffect(() => {
     window.scrollTo({ top: 0, left: 0, behavior: "instant" });
@@ -163,51 +166,56 @@ export default function AppLayout() {
                 mt={{ base: "35px", md: "0" }}
               >
                 {links.map((link) => (
-                  <Flex
+                  <NSPTooltip
                     key={link.to}
-                    asChild
-                    align="center"
-                    gap={{ base: "0", md: "13px" }}
-                    p={{ base: "12px", md: "12px 14px" }}
-                    rounded="8px"
-                    fontSize="13px"
-                    color={colors.textMuted}
-                    _hover={{
-                      bg: colors.surfaceHover,
-                      color: colors.textStrong,
-                    }}
-                    _currentPage={{
-                      bg: colors.accentSoft,
-                      color: colors.accent,
-                    }}
+                    content={link.label}
+                    disabled={!smallSidebar && !compact}
                   >
-                    <NavLink to={link.to} end aria-label={link.label}>
-                      <Box
-                        as="span"
-                        fontSize="21px"
-                        width="23px"
-                        textAlign="center"
-                        lineHeight="1"
-                        aria-hidden="true"
-                      >
-                        {link.icon}
-                      </Box>
-                      <Text as="span" display={labels}>
-                        {link.label}
-                      </Text>
-                      {link.to === "/" && (
-                        <Text
+                    <Flex
+                      asChild
+                      align="center"
+                      gap={{ base: "0", md: "13px" }}
+                      p={{ base: "12px", md: "12px 14px" }}
+                      rounded="8px"
+                      fontSize="13px"
+                      color={colors.textMuted}
+                      _hover={{
+                        bg: colors.surfaceHover,
+                        color: colors.textStrong,
+                      }}
+                      _currentPage={{
+                        bg: colors.accentSoft,
+                        color: colors.accent,
+                      }}
+                    >
+                      <NavLink to={link.to} end aria-label={link.label}>
+                        <Box
                           as="span"
-                          display={labels}
-                          ml="auto"
-                          fontSize="10px"
-                          opacity="0.5"
+                          fontSize="21px"
+                          width="23px"
+                          textAlign="center"
+                          lineHeight="1"
+                          aria-hidden="true"
                         >
-                          01
+                          {link.icon}
+                        </Box>
+                        <Text as="span" display={labels}>
+                          {link.label}
                         </Text>
-                      )}
-                    </NavLink>
-                  </Flex>
+                        {link.to === "/" && (
+                          <Text
+                            as="span"
+                            display={labels}
+                            ml="auto"
+                            fontSize="10px"
+                            opacity="0.5"
+                          >
+                            01
+                          </Text>
+                        )}
+                      </NavLink>
+                    </Flex>
+                  </NSPTooltip>
                 ))}
               </Stack>
             </Stack>
@@ -277,45 +285,48 @@ export default function AppLayout() {
           </Stack>
         </Flex>
         {projectMatch && (
-          <Button
-            position="fixed"
-            display={{ base: "none", md: "inline-flex" }}
-            left={`${projectWidth - 11}px`}
-            top="50%"
-            transform="translateY(-50%)"
-            zIndex="20"
-            transition="left 200ms ease"
-            _motionReduce={{ transition: "none" }}
-            variant="ghost"
-            size="xs"
-            width="22px"
-            minWidth="22px"
-            height="32px"
-            p="0"
-            rounded="full"
-            bg={colors.surface}
-            color={colors.textMuted}
-            borderWidth="1px"
-            borderColor={colors.border}
-            shadow="sm"
-            _hover={{ bg: colors.surfaceHover, color: colors.text }}
-            aria-controls="workspace-sidebar"
-            aria-expanded={!projectSidebarCollapsed}
-            aria-label={
-              projectSidebarCollapsed
-                ? "Expand project sidebar"
-                : "Minimize project sidebar"
-            }
-            title={
+          <NSPTooltip
+            content={
               projectSidebarCollapsed ? "Expand sidebar" : "Minimize sidebar"
             }
-            onClick={() => setProjectSidebarCollapsed((value) => !value)}
           >
-            <Icon
-              as={projectSidebarCollapsed ? FiChevronRight : FiChevronLeft}
-              boxSize="3.5"
-            />
-          </Button>
+            <Button
+              position="fixed"
+              display={{ base: "none", md: "inline-flex" }}
+              left={`${projectWidth - 11}px`}
+              top="50%"
+              transform="translateY(-50%)"
+              zIndex="20"
+              transition="left 200ms ease"
+              _motionReduce={{ transition: "none" }}
+              variant="ghost"
+              size="xs"
+              width="22px"
+              minWidth="22px"
+              height="32px"
+              p="0"
+              rounded="full"
+              bg={colors.surface}
+              color={colors.textMuted}
+              borderWidth="1px"
+              borderColor={colors.border}
+              shadow="sm"
+              _hover={{ bg: colors.surfaceHover, color: colors.text }}
+              aria-controls="workspace-sidebar"
+              aria-expanded={!projectSidebarCollapsed}
+              aria-label={
+                projectSidebarCollapsed
+                  ? "Expand project sidebar"
+                  : "Minimize project sidebar"
+              }
+              onClick={() => setProjectSidebarCollapsed((value) => !value)}
+            >
+              <Icon
+                as={projectSidebarCollapsed ? FiChevronRight : FiChevronLeft}
+                boxSize="3.5"
+              />
+            </Button>
+          </NSPTooltip>
         )}
         <Flex
           data-main-shell

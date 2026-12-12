@@ -47,3 +47,17 @@ endpoint arrow, serta memastikan task dan canvas berasal dari project yang sama.
 Dokumen tidak valid tidak disimpan. `null` pada warna mengikuti palette.
 
 Jalankan `npm run test:canvas` untuk pengujian penyimpanan dan validasi.
+
+## Canvas fullscreen
+
+The view toolbar enters element fullscreen for the canvas, hiding the sidebar, title bar and application panels while keeping the canvas toolbars available. Escape, F11 or Exit canvas fullscreen returns to the previous view. F11 in this mode exits the canvas instead of toggling the Electron window fullscreen. If the window was already fullscreen, it remains fullscreen after exiting canvas fullscreen.
+
+Entering/leaving fullscreen does not save element changes or trigger the unsaved-changes dialog. Navigation or window close with unsaved elements still uses Save/Discard/Stay. Element fullscreen exits before those body-portalled dialogs are shown.
+
+## Export canvas
+
+The toolbar's **Export** action saves the entire current board as PNG or JPG through a native save dialog, including changes that have not been saved to the project yet. Toolbars, grid, handles and selection controls are excluded. Export does not change the stored canvas or its viewport.
+
+Enable **With background** to use the current canvas background. Disable it for transparent PNG; JPG uses white because it cannot store transparency. Large boards are scaled down to keep the bitmap within 8192 pixels per side and 16 megapixels. Export also works in canvas fullscreen.
+
+After building, run `scripts/check-canvas-export-ui.cjs` with Electron for rendering and image validation tests.

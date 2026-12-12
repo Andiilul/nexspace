@@ -110,3 +110,8 @@ export function validateCanvasDocument(
     edges.add(edge.edgeID);
   }
 }
+export interface CanvasImageExport {
+  format: "png" | "jpg";
+  name: string;
+  dataUrl: string;
+}

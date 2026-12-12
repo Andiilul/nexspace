@@ -1,4 +1,7 @@
 import ConnectRepositoryDialog from "./ConnectRepositoryDialog";
+import { useWorkspace } from "../../../app/workspace";
+import { NSPButton } from "../../../components/ui/NSPButton";
+import { repositoryKey } from "../repository-projects";
 import type { GitHubRepository } from "../../../../../shared/types/github";
 import { Link } from "react-router";
 import { GitHubLoadingStatus, GitHubPanelSkeleton } from "./GitHubLoading";
@@ -38,6 +41,7 @@ export default function GitHubPanel({
   overview?: boolean;
 }) {
   const github = useGitHub();
+  const { projects, refreshProjects } = useWorkspace();
   const [connectRepo, setConnectRepo] = useState<GitHubRepository | null>(null);
   const [search, setSearch] = useState("");
   const [error, setError] = useState("");
@@ -46,6 +50,9 @@ export default function GitHubPanel({
   useEffect(() => {
     setSearch("");
   }, [github.page]);
+  useEffect(() => {
+    if (!overview && github.connected) void refreshProjects(true);
+  }, [overview, github.connected, github.repos, refreshProjects]);
   const lastPage =
     github.totalPages ?? (github.hasMore ? github.page + 1 : github.page);
   const startPage = Math.max(1, Math.min(github.page - 2, lastPage - 4));
@@ -341,75 +348,151 @@ export default function GitHubPanel({
                   opacity={github.loading ? 0.35 : 1}
                   pointerEvents={github.loading ? "none" : undefined}
                 >
-                  {repos.map((repo) => (
-                    <Flex
-                      key={repo.id}
-                      direction="column"
-                      gap="4"
-                      p="4"
-                      minWidth="0"
-                      borderWidth="1px"
-                      borderRadius="lg"
-                      bg={colors.canvas}
-                      borderColor={colors.border}
-                      align="stretch"
-                    >
-                      <Stack gap="2" flex="1" minWidth="0">
-                        <Flex align="center" gap="2" wrap="wrap">
-                          <Icon
-                            as={FiGithub}
-                            color={colors.textMuted}
-                            flexShrink="0"
-                          />
+                  {repos.map((repo) => {
+                    const key = repositoryKey(repo.url);
+                    const linkedProjects = key
+                      ? projects.filter(
+                          (project) => repositoryKey(project.github) === key,
+                        )
+                      : [];
+                    return (
+                      <Flex
+                        key={repo.id}
+                        direction="column"
+                        gap="4"
+                        p="4"
+                        minWidth="0"
+                        borderWidth="1px"
+                        borderRadius="lg"
+                        bg={colors.canvas}
+                        borderColor={colors.border}
+                        align="stretch"
+                      >
+                        <Stack gap="3" flex="1" minWidth="0">
+                          <Flex align="flex-start" gap="2">
+                            <Icon
+                              as={FiGithub}
+                              color={colors.textMuted}
+                              flexShrink="0"
+                            />
+                            <Text
+                              fontSize="sm"
+                              fontWeight="semibold"
+                              flex="1"
+                              minWidth="0"
+                              overflowWrap="anywhere"
+                            >
+                              {repo.fullName}
+                            </Text>
+                            <Badge fontSize="10px">Public</Badge>
+                          </Flex>
                           <Text
-                            fontSize="sm"
-                            fontWeight="semibold"
-                            flex="1"
-                            minWidth="0"
+                            fontSize="xs"
+                            color={colors.textMuted}
+                            lineHeight="1.7"
+                            lineClamp="2"
+                            minHeight="3.4em"
                             overflowWrap="anywhere"
                           >
-                            {repo.fullName}
+                            {repo.description || "No description provided."}
                           </Text>
-                          <Badge fontSize="10px">Public</Badge>
-                        </Flex>
-                        {repo.description && (
-                          <Text fontSize="xs" color={colors.textMuted}>
-                            {repo.description}
-                          </Text>
-                        )}
+                          <Flex
+                            gap="3"
+                            wrap="wrap"
+                            fontSize="xs"
+                            color={colors.textSubtle}
+                          >
+                            <Text>
+                              {repo.language ?? "No language detected"}
+                            </Text>
+                            <Text>
+                              Updated{" "}
+                              {new Date(repo.updatedAt).toLocaleDateString()}
+                            </Text>
+                            <Text overflowWrap="anywhere" minWidth="0">
+                              {repo.defaultBranch}
+                            </Text>
+                          </Flex>
+                        </Stack>
                         <Flex
                           gap="3"
+                          align="flex-end"
+                          justify="space-between"
                           wrap="wrap"
-                          fontSize="xs"
-                          color={colors.textSubtle}
+                          borderTopWidth="1px"
+                          borderColor={colors.border}
+                          pt="3"
                         >
-                          <Text>{repo.language ?? "No language detected"}</Text>
-                          <Text>
-                            Updated{" "}
-                            {new Date(repo.updatedAt).toLocaleDateString()}
-                          </Text>
-                          <Text>{repo.defaultBranch}</Text>
+                          <NSPButton
+                            size="xs"
+                            variant="outline"
+                            flexShrink="0"
+                            disabled={github.offline}
+                            onClick={() => void open(repo.url)}
+                          >
+                            Open repository <Icon as={FiExternalLink} />
+                          </NSPButton>
+                          {linkedProjects.length ? (
+                            <Flex
+                              gap="3"
+                              wrap="wrap"
+                              minWidth="0"
+                              flex="1"
+                              justify="flex-end"
+                              aria-label="Connected projects"
+                            >
+                              {linkedProjects.map((project) => (
+                                <Stack
+                                  key={project.id}
+                                  gap="2"
+                                  minWidth="0"
+                                  maxWidth="full"
+                                  align="flex-end"
+                                >
+                                  <Text
+                                    fontSize="xs"
+                                    fontWeight="medium"
+                                    color={colors.accent}
+                                    overflowWrap="anywhere"
+                                    lineClamp="2"
+                                    textAlign="right"
+                                    title={project.name}
+                                  >
+                                    {project.name}
+                                  </Text>
+                                  <NSPButton
+                                    asChild
+                                    size="xs"
+                                    variant="ghost"
+                                    flexShrink="0"
+                                  >
+                                    <Link
+                                      to={`/projects/${encodeURIComponent(project.id)}/overview`}
+                                    >
+                                      Open project <Icon as={FiChevronRight} />
+                                    </Link>
+                                  </NSPButton>
+                                </Stack>
+                              ))}
+                            </Flex>
+                          ) : (
+                            <Stack gap="2" minWidth="0" align="flex-end">
+                              <Text fontSize="xs" color={colors.textMuted}>
+                                No connected project
+                              </Text>
+                              <NSPButton
+                                size="xs"
+                                variant="ghost"
+                                onClick={() => setConnectRepo(repo)}
+                              >
+                                Connect to project
+                              </NSPButton>
+                            </Stack>
+                          )}
                         </Flex>
-                      </Stack>
-                      <Button
-                        size="xs"
-                        variant="outline"
-                        alignSelf="flex-start"
-                        disabled={github.offline}
-                        onClick={() => void open(repo.url)}
-                      >
-                        Open repository <Icon as={FiExternalLink} />
-                      </Button>
-                      <Button
-                        size="xs"
-                        variant="ghost"
-                        alignSelf="flex-start"
-                        onClick={() => setConnectRepo(repo)}
-                      >
-                        Connect to project
-                      </Button>
-                    </Flex>
-                  ))}
+                      </Flex>
+                    );
+                  })}
                   {!repos.length && !github.loading && (
                     <Text color={colors.textMuted} py="4" fontSize="sm">
                       {search

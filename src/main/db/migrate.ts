@@ -13,6 +13,7 @@ const migrations = [
   { version: 4, sql: taskOrderSchema },
   { version: 5, sql: singleCanvasSchema },
 ];
+export const databaseSchemaVersion = migrations[migrations.length - 1].version;
 
 export function migrateDatabase(db: DatabaseSync): void {
   db.exec("BEGIN IMMEDIATE");

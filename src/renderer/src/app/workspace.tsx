@@ -21,6 +21,7 @@ export type Project = {
   category: string;
   status: "In progress" | "Planning" | "Completed" | "Approved" | "Archived";
   color: string;
+  github?: string | null;
 };
 type Profile = { name: string; role: string; email: string; bio: string };
 type Preferences = {
@@ -47,6 +48,7 @@ function toDisplayProject(
     status: statusLabels[project.status],
     category: "Local project",
     color: "lime",
+    github: project.github,
   };
 }
 function useStored<T>(key: string, fallback: T, migrate?: (value: T) => T) {
@@ -66,6 +68,10 @@ function useStored<T>(key: string, fallback: T, migrate?: (value: T) => T) {
   return [value, save] as const;
 }
 function useWorkspaceState() {
+  const [appearancePreview, setAppearancePreview] = useState<{
+    palette: PaletteId;
+    themeMode: ThemeMode;
+  } | null>(null);
   const [projects, updateProjects] = useState<Project[]>([]);
   const [projectsLoading, setProjectsLoading] = useState(true);
   const [projectsError, setProjectsError] = useState("");
@@ -140,6 +146,8 @@ function useWorkspaceState() {
     }),
   );
   return {
+    appearancePreview,
+    setAppearancePreview,
     projects,
     projectsLoading,
     projectsError,
@@ -156,9 +164,10 @@ const Context = createContext<ReturnType<typeof useWorkspaceState> | null>(
 );
 export function WorkspaceProvider({ children }: { children: ReactNode }) {
   const state = useWorkspaceState();
+  const appearance = state.appearancePreview ?? state.preferences;
   useLayoutEffect(() => {
-    const id = state.preferences.palette ?? "forest";
-    const mode = state.preferences.themeMode;
+    const id = appearance.palette ?? "forest";
+    const mode = appearance.themeMode;
     const root = document.documentElement;
     for (const [name, value] of Object.entries(paletteVariables(id, mode)))
       root.style.setProperty(name, value);
@@ -167,7 +176,7 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
     root.style.colorScheme = mode;
     root.classList.toggle("dark", mode === "dark");
     root.classList.toggle("light", mode === "light");
-  }, [state.preferences.palette, state.preferences.themeMode]);
+  }, [appearance.palette, appearance.themeMode]);
   return (
     <Context.Provider value={state}>
       {state.projectsLoading ? (

@@ -16,7 +16,10 @@ class FakeWindow extends EventEmitter {
     this.calls = [];
     this.webContents = new EventEmitter();
     this.webContents.isDestroyed = () => false;
-    this.webContents.send = (_channel, value) => (this.lastSent = value);
+    this.webContents.send = (channel, value) => {
+      this.lastSent = value;
+      this.calls.push(channel);
+    };
   }
   isDestroyed() {
     return false;
@@ -77,6 +80,21 @@ class FakeWindow extends EventEmitter {
   ]);
   assert.equal(win.full, false);
   assert.equal(win.lastSent, false);
+  win.webContents.emit("enter-html-full-screen");
+  let prevented = false;
+  win.webContents.emit(
+    "before-input-event",
+    {
+      preventDefault: () => {
+        prevented = true;
+      },
+    },
+    { key: "F11", type: "keyDown", isAutoRepeat: false },
+  );
+  assert.equal(prevented, true);
+  assert.equal(win.full, false);
+  assert.equal(win.calls.at(-1), "window:exit-element-fullscreen");
+  win.webContents.emit("leave-html-full-screen");
   console.log(
     "Window controls passed: fullscreen, double maximize/restore, minimize, restored state and rapid queued transitions.",
   );

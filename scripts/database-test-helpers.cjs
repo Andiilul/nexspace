@@ -26,8 +26,9 @@ const singleCanvasSchema = fs.readFileSync(
 const source = stripTypeScriptTypes(
   fs.readFileSync(path.join(directory, "migrate.ts"), "utf8"),
 )
-  .replace(/^import .+ from '.+\?raw'\s*$/gm, "")
-  .replace("export function migrateDatabase", "function migrateDatabase");
+  .replace(/^import .+ from ["'].+\?raw["'];?\s*$/gm, "")
+  .replace("export function migrateDatabase", "function migrateDatabase")
+  .replace("export const databaseSchemaVersion", "const databaseSchemaVersion");
 const migrateDatabase = new Function(
   "initialSchema",
   "taskStatusSchema",
