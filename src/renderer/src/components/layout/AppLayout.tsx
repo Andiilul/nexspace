@@ -108,7 +108,7 @@ export default function AppLayout() {
           bg={colors.sidebar}
           borderRightWidth="1px"
           borderColor={colors.borderMuted}
-          zIndex="5"
+          zIndex="40"
           pt={{ base: "25px", md: "32px" }}
           pb="18px"
           px={{
@@ -296,7 +296,7 @@ export default function AppLayout() {
               left={`${projectWidth - 11}px`}
               top="50%"
               transform="translateY(-50%)"
-              zIndex="20"
+              zIndex="41"
               transition="left 200ms ease"
               _motionReduce={{ transition: "none" }}
               variant="ghost"

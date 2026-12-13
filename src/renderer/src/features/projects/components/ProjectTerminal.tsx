@@ -123,7 +123,7 @@ export default function ProjectTerminal({
         bg={colors.canvas}
         borderTopWidth="1px"
         borderColor={colors.border}
-        shadow="0 -8px 28px #0005"
+        shadow="0 -1px 0px rgba(128, 128, 128, 0)"
       >
         {!minimized && (
           <Box

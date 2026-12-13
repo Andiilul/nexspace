@@ -6,8 +6,10 @@ const { compileWizard } = require('./wizard.cjs');
 async function main() {
   if (process.platform !== 'win32') throw new Error('Build installer di Windows.');
   const projectDir = path.resolve(__dirname, '..');
-  const { version } = require('../package.json');
-  if (!/^\d+\.\d+\.\d+$/.test(version)) throw new Error('Gunakan versi seperti 0.1.0.');
+  const { version } = require('./config.json');
+  if (typeof version !== 'string' || !/^\d+\.\d+\.\d+$/.test(version)) {
+    throw new Error('Isi version di build/config.json dengan format seperti 0.1.0.');
+  }
   const output = path.join(projectDir, 'dist', version);
   await fs.mkdir(output, { recursive: true });
   const lock = path.join(output, '.build-lock');
@@ -17,6 +19,8 @@ async function main() {
     await build({ projectDir, targets: Platform.WINDOWS.createTarget('nsis', Arch.x64), publish: 'never',
       config: {
         extends: null,
+        // Use the configured version in the packaged app and installer metadata.
+        extraMetadata: { version },
         appId: 'com.nexspace.app', productName: 'Nexspace',
         directories: { output: engineDir, buildResources: __dirname },
         files: ['out/**/*', 'package.json'],

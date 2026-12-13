@@ -164,7 +164,13 @@ export default function ProjectTerminalSession({
           height="full"
           minWidth="0"
           css={{
-            "& .xterm": { height: "100%" },
+            "& .xterm": { height: "100%", backgroundColor: colors.canvas },
+            // xterm's stylesheet defaults the viewport to black. Keep the
+            // unused space below the final terminal row in the active theme.
+            "& .xterm .xterm-viewport": {
+              backgroundColor: colors.canvas,
+              overflowX: "hidden",
+            },
             "& .xterm, & .xterm *": { userSelect: "text" },
             "& .xterm-helper-textarea": {
               padding: "0 !important",
