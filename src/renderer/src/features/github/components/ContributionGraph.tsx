@@ -16,7 +16,7 @@ import { NSPDropdown } from "../../../components/ui/NSPDropdown";
 import { useGitHub } from "../github";
 
 // Developer-only display option. No user-facing toggle or changes to GitHub data.
-const SHOW_CONTRIBUTION_ART = true;
+const SHOW_CONTRIBUTION_ART = false;
 
 const levels = [
   "NONE",

@@ -9,7 +9,7 @@
 <p>
   <img src="https://img.shields.io/badge/Windows-Desktop-C0ED82?style=flat-square&amp;labelColor=15191F&amp;color=C0ED82" alt="Windows desktop" />
   <img src="https://img.shields.io/badge/Personal-Offline-C0ED82?style=flat-square&amp;labelColor=15191F&amp;color=C0ED82" alt="Personal offline workspace" />
-  <img src="https://img.shields.io/badge/Version-1.0.0-C0ED82?style=flat-square&amp;labelColor=15191F&amp;color=C0ED82" alt="Version 1.0.0" />
+  <img src="https://img.shields.io/badge/Version-1.0.1-C0ED82?style=flat-square&amp;labelColor=15191F&amp;color=C0ED82" alt="Version 1.0.1" />
 </p>
 
 <p>Buka bahasa pilihanmu di bawah · Expand your preferred language below</p>
@@ -23,7 +23,7 @@
 
 Ruang kerja desktop personal untuk mengumpulkan project lokal, merencanakan pekerjaan, dan menyimpan konteks agar mudah melanjutkan pekerjaan. Fitur inti berjalan offline tanpa akun wajib atau server database Nexspace.
 
-## Fitur 1.0.0
+## Fitur 1.0.1
 
 - **Home & Projects** — ringkasan workspace, membuat project, pencarian, filter status, dan pintasan untuk melanjutkan pekerjaan.
 - **Overview & pengaturan project** — ringkasan progress, aktivitas project, serta perubahan nama, deskripsi, dan status.
@@ -59,6 +59,8 @@ Git lokal tidak membutuhkan login GitHub. **Connect Repo** mengatur remote folde
 
 Backup mencakup database, profil, dan preferensi tersimpan. **Folder kode project dan file eksternal tidak ikut disalin.** Restore mengganti workspace, bukan menggabungkannya; jika path folder berubah, hubungkan ulang melalui Directory. Backup belum dienkripsi dan belum terjadwal otomatis.
 
+Warna kotak kalender kontribusi saat ini menampilkan pola dekoratif **NEED JOB**. Tanggal, total, dan jumlah kontribusi tetap memakai data asli GitHub; pola dikontrol melalui variabel kode, tanpa tombol pengaturan untuk pengguna.
+
 ## Batas fitur
 
 - Belum ada clone, fetch, push, pull, atau pengelolaan branch melalui UI. Commit dari Nexspace masih lokal.
@@ -79,7 +81,7 @@ Versi installer diatur manual dalam `build/config.json`:
 
 ```json
 {
-	"version": "1.0.0"
+	"version": "1.0.1"
 }
 ```
 
@@ -88,7 +90,7 @@ npm run build  # kompilasi aplikasi ke out/, tanpa installer
 npm run dist   # build aplikasi dan installer Windows x64
 ```
 
-Hasil installer: `dist/1.0.0/Nexspace-1.0.0.exe`. Versi tidak naik otomatis; ubah config untuk rilis berikutnya. Lihat [panduan build](docs/build.md) untuk detail packaging.
+Hasil installer: `dist/1.0.1/Nexspace-1.0.1.exe`. Versi tidak naik otomatis; ubah config untuk rilis berikutnya. Lihat [panduan build](docs/build.md) untuk detail packaging.
 
 Dev dan aplikasi terpasang belum dipisahkan secara eksplisit pada lokasi data dan dapat memakai database yang sama di Windows. Simpan backup sebelum memakai data harian untuk percobaan development atau seeder.
 
@@ -103,7 +105,14 @@ Dev dan aplikasi terpasang belum dipisahkan secara eksplisit pada lokasi data da
 Dokumen rancangan produk/planning lama berisi usulan yang belum semuanya diterapkan; jangan menganggapnya sebagai daftar fitur rilis.
 
 <details>
-<summary><strong>Ringkasan rilis pertama · 1.0.0</strong></summary>
+<summary><strong>Catatan versi · 1.0.1</strong></summary>
+
+### 1.0.1
+
+- Mengganti nama tema Lapis menjadi **Sapphire** dan menyesuaikan warna palette.
+- Memperbarui referensi versi serta lokasi hasil installer di README.
+
+### 1.0.0 · Rilis pertama
 
 Rilis pertama menyatukan project lokal, planning yang tersimpan, Progress Notes, Canvas dengan export gambar, Directory dan terminal, Git lokal, My GitHub opsional, sepuluh tema, serta backup dan restore workspace.
 
@@ -116,7 +125,7 @@ Rilis pertama menyatukan project lokal, planning yang tersimpan, Progress Notes,
 
 A personal desktop workspace for bringing local projects, plans, and context together, so it is easier to pick up where you left off. Core features work offline without a required account or a Nexspace database server.
 
-## Features in 1.0.0
+## Features in 1.0.1
 
 - **Home & Projects** — workspace summaries, project creation, search, status filters, and shortcuts to resume work.
 - **Overview & project settings** — progress summaries, project activity, and editing the project name, description, and status.
@@ -152,6 +161,8 @@ Local Git does not require GitHub sign-in. **Connect Repo** configures a local f
 
 Backups include the database, saved profile, and preferences. **Project source folders and external files are not copied.** Restore replaces the workspace rather than merging it; reconnect folders in Directory if their paths change. Backups are not encrypted, and scheduled backups are not available yet.
 
+Contribution calendar colors currently display decorative **NEED JOB** lettering. Dates, totals, and contribution counts still use real GitHub data; the pattern is controlled by a code variable, without a user-facing toggle.
+
 ## Current limitations
 
 - No clone, fetch, push, pull, or branch management through the UI. Commits made in Nexspace remain local.
@@ -172,7 +183,7 @@ Set the installer version manually in `build/config.json`:
 
 ```json
 {
-	"version": "1.0.0"
+	"version": "1.0.1"
 }
 ```
 
@@ -181,7 +192,7 @@ npm run build  # compile the app to out/, without an installer
 npm run dist   # build the app and Windows x64 installer
 ```
 
-Installer output: `dist/1.0.0/Nexspace-1.0.0.exe`. Versions do not increment automatically; update the config for your next release. See the [build guide](docs/build.md) for packaging details.
+Installer output: `dist/1.0.1/Nexspace-1.0.1.exe`. Versions do not increment automatically; update the config for your next release. See the [build guide](docs/build.md) for packaging details.
 
 Development and installed builds do not yet explicitly separate their data locations and may share the same database on Windows. Back up your daily workspace before using it for development experiments or seeding.
 
@@ -196,7 +207,14 @@ Development and installed builds do not yet explicitly separate their data locat
 Older product/planning documents include proposals that have not all been implemented; they are not a release feature list.
 
 <details>
-<summary><strong>First release summary · 1.0.0</strong></summary>
+<summary><strong>Release notes · 1.0.1</strong></summary>
+
+### 1.0.1
+
+- Renamed the Lapis theme to **Sapphire** and adjusted its palette colors.
+- Updated version references and installer output paths in the README.
+
+### 1.0.0 · First release
 
 The first release brings together local projects, persistent planning, Progress Notes, Canvas with image export, Directory and terminals, local Git, optional My GitHub, ten themes, and workspace backup and restore.
 

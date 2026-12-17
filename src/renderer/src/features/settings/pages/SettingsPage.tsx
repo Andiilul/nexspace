@@ -338,7 +338,7 @@ export default function SettingsPage() {
                 color={colors.textAccent}
                 marginLeft="9px"
               >
-                v1.0.0
+                v1.0.1
               </Box>
             </Box>
             <Box
