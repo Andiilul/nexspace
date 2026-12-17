@@ -35,7 +35,7 @@ Ruang kerja desktop personal untuk mengumpulkan project lokal, merencanakan peke
 - **Terminal** — panel mengambang dengan tinggi yang bisa diubah, tab CMD/PowerShell, pilihan default shell, minimize, dan close.
 - **Source Control** — branch dan remote lokal, perubahan file, diff teks, riwayat commit, stage/unstage, serta commit lokal.
 - **My GitHub** — login opsional, profil, grafik kontribusi tahunan, dan repository publik dengan pagination serta cache/fallback offline. Repo yang terhubung menampilkan nama dan tombol **Open project**.
-- **Appearance** — sepuluh tema dengan live preview: Forest, Lapis, Amethyst, Rose, Noir, Sage, Moonstone, Opal, Blossom, dan Porcelain. Perubahan Settings yang belum disimpan memunculkan konfirmasi saat keluar.
+- **Appearance** — sepuluh tema dengan live preview: Forest, Sapphire, Amethyst, Rose, Noir, Sage, Moonstone, Opal, Blossom, dan Porcelain. Perubahan Settings yang belum disimpan memunculkan konfirmasi saat keluar.
 - **Backup & Restore** — ekspor workspace ke `.nexspace-backup`, preview sebelum restore, migrasi schema lama yang didukung, dan backup pengaman otomatis sebelum penggantian data.
 - **Kontrol desktop** — sidebar project yang dapat dikecilkan, tooltip konsisten, zoom aplikasi, fullscreen F11, dan navigasi keyboard dengan indikator fokus.
 
@@ -79,7 +79,7 @@ Versi installer diatur manual dalam `build/config.json`:
 
 ```json
 {
-  "version": "1.0.0"
+	"version": "1.0.0"
 }
 ```
 
@@ -128,7 +128,7 @@ A personal desktop workspace for bringing local projects, plans, and context tog
 - **Terminal** — a floating, resizable panel with CMD/PowerShell tabs, a default shell setting, minimize, and close.
 - **Source Control** — local branch/remotes, file changes, text diffs, commit history, staging/unstaging, and local commits.
 - **My GitHub** — optional sign-in, profile, yearly contribution graph, and public repositories with pagination, caching, and an offline fallback. Linked repositories show the project name and **Open project** action.
-- **Appearance** — ten themes with live preview: Forest, Lapis, Amethyst, Rose, Noir, Sage, Moonstone, Opal, Blossom, and Porcelain. Leaving Settings with unsaved changes prompts for confirmation.
+- **Appearance** — ten themes with live preview: Forest, Sapphire, Amethyst, Rose, Noir, Sage, Moonstone, Opal, Blossom, and Porcelain. Leaving Settings with unsaved changes prompts for confirmation.
 - **Backup & Restore** — export a `.nexspace-backup` workspace file, review it before restoring, migrate supported older schemas, and create an automatic safety backup before replacing data.
 - **Desktop controls** — a collapsible project sidebar, consistent tooltips, app zoom, F11 fullscreen, and keyboard navigation with visible focus indicators.
 
@@ -172,7 +172,7 @@ Set the installer version manually in `build/config.json`:
 
 ```json
 {
-  "version": "1.0.0"
+	"version": "1.0.0"
 }
 ```
 
