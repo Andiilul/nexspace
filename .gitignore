@@ -14,5 +14,6 @@ test-output/
 playwright-report/
 blob-report/
 out/
+output/
 
 AGENTS.md

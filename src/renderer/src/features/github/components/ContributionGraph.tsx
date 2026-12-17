@@ -1,4 +1,5 @@
 import { GitHubLoadingStatus } from "./GitHubLoading";
+import { contributionArtLevel } from "../contribution-art";
 import {
   Box,
   Button,
@@ -13,6 +14,9 @@ import { useGitHubContributions } from "../hooks/useGitHubContributions";
 import { colors } from "../../../../../shared/palette";
 import { NSPDropdown } from "../../../components/ui/NSPDropdown";
 import { useGitHub } from "../github";
+
+// Developer-only display option. No user-facing toggle or changes to GitHub data.
+const SHOW_CONTRIBUTION_ART = true;
 
 const levels = [
   "NONE",
@@ -103,21 +107,24 @@ export default function ContributionGraph() {
               : `Your GitHub activity in ${year}`}
           </Text>
         </Stack>
-        <NSPDropdown
-          size="sm"
-          width="110px"
-          aria-label="Contribution year"
-          value={year}
-          disabled={github.offline}
-          onChange={(event) => setYear(Number(event.target.value))}
-        >
-          {years.map((item) => (
-            <option key={item} value={item}>
-              {item}
-            </option>
-          ))}
-        </NSPDropdown>
+        <Flex gap="2" align="center" wrap="wrap">
+          <NSPDropdown
+            size="sm"
+            width="110px"
+            aria-label="Contribution year"
+            value={year}
+            disabled={github.offline}
+            onChange={(event) => setYear(Number(event.target.value))}
+          >
+            {years.map((item) => (
+              <option key={item} value={item}>
+                {item}
+              </option>
+            ))}
+          </NSPDropdown>
+        </Flex>
       </Flex>
+
       {loading && (
         <GitHubLoadingStatus>{`Loading contributions for ${year}…`}</GitHubLoadingStatus>
       )}
@@ -196,7 +203,10 @@ export default function ContributionGraph() {
                   const month = first
                     ? new Date(first.date + "T12:00:00Z").toLocaleDateString(
                         undefined,
-                        { month: "short", timeZone: "UTC" },
+                        {
+                          month: "short",
+                          timeZone: "UTC",
+                        },
                       )
                     : "";
                   return (
@@ -224,7 +234,17 @@ export default function ContributionGraph() {
                             gridRow={day.weekday + 1}
                             boxSize="12px"
                             borderRadius="2px"
-                            bg={shades[Math.max(0, levels.indexOf(day.level))]}
+                            bg={
+                              shades[
+                                SHOW_CONTRIBUTION_ART
+                                  ? contributionArtLevel(
+                                      index,
+                                      day.weekday,
+                                      shown.weeks.length,
+                                    )
+                                  : Math.max(0, levels.indexOf(day.level))
+                              ]
+                            }
                             borderWidth="1px"
                             borderColor={colors.borderMuted}
                             title={`${day.count} contributions on ${dateLabel(day.date)}`}
@@ -299,8 +319,9 @@ export default function ContributionGraph() {
             ))}
           </Flex>
           <Text fontSize="xs" color={colors.textSubtle}>
-            Contributions include more than commits. Visibility follows your
-            GitHub account permissions.
+            {SHOW_CONTRIBUTION_ART
+              ? 'Cell colors show decorative "NEED JOB" art. Dates, totals and contribution counts are your real GitHub data.'
+              : "Contributions include more than commits. Visibility follows your GitHub account permissions."}
           </Text>
         </>
       )}
